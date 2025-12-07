@@ -1,0 +1,230 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { toast } from 'sonner';
+import type { User } from '@/types/database.types';
+
+interface ProfileFormProps {
+  user: User;
+  isOnboarding?: boolean;
+  onSuccess?: () => void;
+}
+
+const LOAN_TYPES = [
+  { value: 'personal', label: 'Personal Loan' },
+  { value: 'home', label: 'Home Loan' },
+  { value: 'vehicle', label: 'Vehicle Loan' },
+  { value: 'education', label: 'Education Loan' },
+  { value: 'credit_line', label: 'Credit Line' },
+  { value: 'debt_consolidation', label: 'Debt Consolidation' },
+];
+
+export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFormProps) {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  
+  const [formData, setFormData] = useState({
+    display_name: user.display_name || '',
+    phone: user.phone || '',
+    annual_income: user.annual_income?.toString() || '',
+    credit_score: user.credit_score?.toString() || '',
+    employment_type: user.employment_type || '',
+    preferred_loan_types: user.preferred_loan_types || [],
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      // Validate required fields for onboarding
+      if (isOnboarding) {
+        if (!formData.display_name || !formData.annual_income || !formData.credit_score || !formData.employment_type) {
+          toast.error('Please fill in all required fields');
+          setLoading(false);
+          return;
+        }
+      }
+
+      const response = await fetch('/api/user/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          display_name: formData.display_name || undefined,
+          phone: formData.phone || undefined,
+          annual_income: formData.annual_income ? Number(formData.annual_income) : undefined,
+          credit_score: formData.credit_score ? Number(formData.credit_score) : undefined,
+          employment_type: formData.employment_type || undefined,
+          preferred_loan_types: formData.preferred_loan_types.length > 0 ? formData.preferred_loan_types : undefined,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to update profile');
+      }
+
+      toast.success('Profile updated successfully!');
+      
+      if (isOnboarding) {
+        router.push('/dashboard');
+      } else {
+        router.refresh();
+        if (onSuccess) {
+          onSuccess();
+        }
+      }
+    } catch (error) {
+      console.error('Profile update error:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to update profile');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toggleLoanType = (loanType: string) => {
+    setFormData(prev => ({
+      ...prev,
+      preferred_loan_types: prev.preferred_loan_types.includes(loanType)
+        ? prev.preferred_loan_types.filter(t => t !== loanType)
+        : [...prev.preferred_loan_types, loanType],
+    }));
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Display Name */}
+      <div>
+        <Label htmlFor="display_name">
+          Full Name {isOnboarding && <span className="text-red-500">*</span>}
+        </Label>
+        <Input
+          id="display_name"
+          value={formData.display_name}
+          onChange={(e) => setFormData({ ...formData, display_name: e.target.value })}
+          placeholder="Enter your full name"
+          required={isOnboarding}
+          className="mt-1"
+        />
+      </div>
+
+      {/* Phone */}
+      <div>
+        <Label htmlFor="phone">Phone Number</Label>
+        <Input
+          id="phone"
+          type="tel"
+          value={formData.phone}
+          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+          placeholder="10-digit mobile number"
+          pattern="[6-9][0-9]{9}"
+          maxLength={10}
+          className="mt-1"
+        />
+        <p className="text-sm text-[#6B7280] mt-1">
+          Enter a 10-digit mobile number starting with 6-9
+        </p>
+      </div>
+
+      {/* Annual Income */}
+      <div>
+        <Label htmlFor="annual_income">
+          Annual Income (₹) {isOnboarding && <span className="text-red-500">*</span>}
+        </Label>
+        <Input
+          id="annual_income"
+          type="number"
+          value={formData.annual_income}
+          onChange={(e) => setFormData({ ...formData, annual_income: e.target.value })}
+          placeholder="Enter your annual income"
+          required={isOnboarding}
+          min="0"
+          className="mt-1"
+        />
+        <p className="text-sm text-[#6B7280] mt-1">
+          This helps us match you with eligible loan products
+        </p>
+      </div>
+
+      {/* Credit Score */}
+      <div>
+        <Label htmlFor="credit_score">
+          Credit Score {isOnboarding && <span className="text-red-500">*</span>}
+        </Label>
+        <Input
+          id="credit_score"
+          type="number"
+          value={formData.credit_score}
+          onChange={(e) => setFormData({ ...formData, credit_score: e.target.value })}
+          placeholder="Enter your credit score (300-900)"
+          required={isOnboarding}
+          min="300"
+          max="900"
+          className="mt-1"
+        />
+        <p className="text-sm text-[#6B7280] mt-1">
+          Don&apos;t know your score? You can update it later
+        </p>
+      </div>
+
+      {/* Employment Type */}
+      <div>
+        <Label htmlFor="employment_type">
+          Employment Type {isOnboarding && <span className="text-red-500">*</span>}
+        </Label>
+        <Select
+          value={formData.employment_type}
+          onValueChange={(value) => setFormData({ ...formData, employment_type: value })}
+        >
+          <SelectTrigger className="mt-1">
+            <SelectValue placeholder="Select employment type" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="salaried">Salaried</SelectItem>
+            <SelectItem value="self_employed">Self Employed</SelectItem>
+            <SelectItem value="business">Business Owner</SelectItem>
+            <SelectItem value="retired">Retired</SelectItem>
+            <SelectItem value="student">Student</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Preferred Loan Types */}
+      <div>
+        <Label className="mb-3 block">Preferred Loan Types</Label>
+        <div className="space-y-3">
+          {LOAN_TYPES.map((type) => (
+            <div key={type.value} className="flex items-center space-x-2">
+              <Checkbox
+                id={type.value}
+                checked={formData.preferred_loan_types.includes(type.value)}
+                onCheckedChange={() => toggleLoanType(type.value)}
+              />
+              <label
+                htmlFor={type.value}
+                className="text-sm cursor-pointer leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+              >
+                {type.label}
+              </label>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <Button 
+        type="submit" 
+        className="w-full bg-[#2563EB] hover:bg-[#1d4ed8]" 
+        disabled={loading}
+      >
+        {loading ? 'Saving...' : isOnboarding ? 'Continue to Dashboard' : 'Save Changes'}
+      </Button>
+    </form>
+  );
+}
+
