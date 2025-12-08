@@ -4,7 +4,7 @@ import type { EligibilityCheck } from '@/types/database.types';
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { productId: string } }
+  { params }: { params: Promise<{ productId: string }> }
 ) {
   try {
     const supabase = await createClient();
@@ -19,7 +19,7 @@ export async function GET(
       );
     }
 
-    const { productId } = params;
+    const { productId } = await params;
 
     if (!productId) {
       return NextResponse.json(
@@ -33,7 +33,24 @@ export async function GET(
       .from('products')
       .select('*')
       .eq('id', productId)
-      .single();
+      .single() as {
+        data: {
+          id: string;
+          name: string;
+          bank: string;
+          type: string;
+          rate_apr: number;
+          min_income: number;
+          min_credit_score: number;
+          tenure_min_months: number;
+          tenure_max_months: number;
+          processing_fee_pct: number;
+          prepayment_allowed: boolean;
+          disbursal_speed: string;
+          docs_level: string;
+        } | null;
+        error: any;
+      };
 
     if (productError || !product) {
       return NextResponse.json(
@@ -47,7 +64,15 @@ export async function GET(
       .from('users')
       .select('annual_income, credit_score, employment_type, preferred_loan_types')
       .eq('id', user.id)
-      .single();
+      .single() as { 
+        data: {
+          annual_income: number | null;
+          credit_score: number | null;
+          employment_type: 'salaried' | 'self_employed' | 'business' | 'retired' | 'student' | null;
+          preferred_loan_types: string[] | null;
+        } | null; 
+        error: any 
+      };
 
     if (profileError || !userProfile) {
       console.error('Error fetching user profile:', profileError);

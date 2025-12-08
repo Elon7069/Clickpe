@@ -37,7 +37,25 @@ export async function POST(req: NextRequest) {
       .from('products')
       .select('*')
       .eq('id', productId)
-      .single();
+      .single() as {
+        data: {
+          id: string;
+          name: string;
+          bank: string;
+          type: string;
+          rate_apr: number;
+          min_income: number;
+          min_credit_score: number;
+          tenure_min_months: number;
+          tenure_max_months: number;
+          processing_fee_pct: number;
+          prepayment_allowed: boolean;
+          disbursal_speed: string;
+          docs_level: string;
+          description?: string;
+        } | null;
+        error: any;
+      };
 
     if (productError || !product) {
       return NextResponse.json(
@@ -47,17 +65,26 @@ export async function POST(req: NextRequest) {
     }
 
     // Fetch user profile for personalized responses
-    const { data: userProfile } = await supabase
+    const { data: userProfile, error: profileError } = await supabase
       .from('users')
       .select('annual_income, credit_score, employment_type')
       .eq('id', user.id)
-      .single();
+      .single() as {
+        data: {
+          annual_income: number | null;
+          credit_score: number | null;
+          employment_type: 'salaried' | 'self_employed' | 'business' | 'retired' | 'student' | null;
+        } | null;
+        error: any;
+      };
 
     // Check if profile is complete
     const profileComplete = !!(
-      userProfile?.annual_income && 
-      userProfile?.credit_score && 
-      userProfile?.employment_type
+      !profileError &&
+      userProfile &&
+      userProfile.annual_income && 
+      userProfile.credit_score && 
+      userProfile.employment_type
     );
 
     // Calculate monthly income
@@ -125,11 +152,18 @@ Guidelines:
       maxTokens: 500,
     });
 
-    const aiResponse = response.choices?.[0]?.message?.content;
+    const aiResponseContent = response.choices?.[0]?.message?.content;
 
-    if (!aiResponse) {
+    if (!aiResponseContent) {
       throw new Error('No response from AI service');
     }
+
+    // Extract string content from the response (handle both string and ContentChunk[] types)
+    const aiResponse = typeof aiResponseContent === 'string' 
+      ? aiResponseContent 
+      : Array.isArray(aiResponseContent) 
+        ? aiResponseContent.map(chunk => typeof chunk === 'string' ? chunk : chunk.text || '').join('')
+        : String(aiResponseContent);
 
     // Save both user and assistant messages to database
     try {
