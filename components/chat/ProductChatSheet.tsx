@@ -172,12 +172,12 @@ export function ProductChatSheet({ product, isOpen, onClose }: ProductChatSheetP
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side="right"
-        className="w-full sm:w-[400px] p-0 flex flex-col h-full gap-0"
+        className="w-[400px] shadow-lg p-6 flex flex-col h-full gap-0"
       >
         {/* Header */}
-        <SheetHeader className="px-4 py-4 border-b bg-white">
+        <SheetHeader className="px-0 py-0 border-b pb-6 mb-6">
           <div className="flex items-center justify-between">
-            <SheetTitle className="text-lg font-semibold text-[#111827]">
+            <SheetTitle className="text-lg font-semibold">
               Chat About Product
             </SheetTitle>
             <Button
@@ -185,27 +185,30 @@ export function ProductChatSheet({ product, isOpen, onClose }: ProductChatSheetP
               size="icon"
               onClick={onClose}
               aria-label="Close chat"
+              className="focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               <X className="h-5 w-5" />
             </Button>
           </div>
 
           {/* Product Info */}
-          <div className="mt-3">
-            <h3 className="font-semibold text-[#111827]">{product.name}</h3>
-            <p className="text-sm text-[#6B7280]">{product.bank}</p>
-            <div className="flex items-center gap-2 mt-2">
-              <div className="flex items-center gap-1 text-sm text-[#2563EB]">
+          <div className="mt-6 space-y-4">
+            <div>
+              <h3 className="text-lg font-semibold">{product.name}</h3>
+              <p className="text-sm text-muted-foreground">{product.bank}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 text-sm text-primary">
                 <Percent className="h-4 w-4" />
                 <span className="font-medium">{formatAPR(product.rate_apr)} APR</span>
               </div>
             </div>
-            <div className="flex flex-wrap gap-1 mt-2">
+            <div className="flex flex-wrap gap-2">
               {badges.map((badge, index) => (
                 <Badge
                   key={index}
                   variant={badge.variant}
-                  className={`text-xs ${badge.colorClass}`}
+                  className="text-xs"
                 >
                   {badge.label}
                 </Badge>
@@ -214,18 +217,18 @@ export function ProductChatSheet({ product, isOpen, onClose }: ProductChatSheetP
 
             {/* Eligibility Badge */}
             {eligibility && eligibility.profileComplete && (
-              <div className={`mt-3 p-2 rounded-lg text-sm ${
+              <div className={`p-3 rounded-md text-sm border ${
                 eligibility.isEligible 
-                  ? 'bg-green-50 text-green-800 border border-green-200' 
-                  : 'bg-amber-50 text-amber-800 border border-amber-200'
+                  ? 'bg-success/10 text-success border-success/20' 
+                  : 'bg-muted border-border'
               }`}>
                 {eligibility.isEligible ? (
-                  <span className="flex items-center gap-1">
+                  <span className="flex items-center gap-2">
                     <span>✅</span>
                     <span className="font-medium">You appear eligible for this loan</span>
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1">
+                  <span className="flex items-center gap-2">
                     <span>⚠️</span>
                     <span className="font-medium">Review eligibility requirements</span>
                   </span>
@@ -235,11 +238,11 @@ export function ProductChatSheet({ product, isOpen, onClose }: ProductChatSheetP
           </div>
         </SheetHeader>
 
-        <Separator />
+        <Separator className="mb-6" />
 
         {/* Messages Area */}
-        <ScrollArea ref={scrollAreaRef} className="flex-1 p-4 min-h-0">
-          <div className="space-y-4">
+        <ScrollArea ref={scrollAreaRef} className="flex-1 min-h-0">
+          <div className="space-y-4 pr-4">
             {messages.map((message) => (
               <ChatMessage
                 key={message.id}
@@ -252,12 +255,12 @@ export function ProductChatSheet({ product, isOpen, onClose }: ProductChatSheetP
             {/* Quick Action Buttons - Show only with welcome message */}
             {messages.length === 1 && (
               <div className="mt-4 space-y-2">
-                <p className="text-xs text-[#6B7280] font-medium">Quick Questions:</p>
+                <p className="text-xs text-muted-foreground font-medium">Quick Questions:</p>
                 <div className="flex flex-wrap gap-2">
                   <Button
                     variant="outline"
                     size="sm"
-                    className="text-xs"
+                    className="text-xs h-10 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     onClick={() => setInputValue("Am I eligible for this loan?")}
                   >
                     Am I eligible?
@@ -265,7 +268,7 @@ export function ProductChatSheet({ product, isOpen, onClose }: ProductChatSheetP
                   <Button
                     variant="outline"
                     size="sm"
-                    className="text-xs"
+                    className="text-xs h-10 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     onClick={() => setInputValue("What documents do I need?")}
                   >
                     Documents needed?
@@ -273,7 +276,7 @@ export function ProductChatSheet({ product, isOpen, onClose }: ProductChatSheetP
                   <Button
                     variant="outline"
                     size="sm"
-                    className="text-xs"
+                    className="text-xs h-10 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     onClick={() => setInputValue("How much EMI will I pay for ₹5,00,000?")}
                   >
                     Calculate EMI
@@ -281,7 +284,7 @@ export function ProductChatSheet({ product, isOpen, onClose }: ProductChatSheetP
                   <Button
                     variant="outline"
                     size="sm"
-                    className="text-xs"
+                    className="text-xs h-10 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     onClick={() => setInputValue("Is this the best loan for me?")}
                   >
                     Best for me?
@@ -292,7 +295,7 @@ export function ProductChatSheet({ product, isOpen, onClose }: ProductChatSheetP
 
             {/* Loading indicator */}
             {isLoading && (
-              <div className="flex items-center gap-2 text-[#6B7280]">
+              <div className="flex items-center gap-2 text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 <span className="text-sm">Thinking...</span>
               </div>
@@ -319,8 +322,8 @@ export function ProductChatSheet({ product, isOpen, onClose }: ProductChatSheetP
         </ScrollArea>
 
         {/* Input Footer */}
-        <div className="p-4 border-t bg-white">
-          <div className="flex items-center gap-2">
+        <div className="pt-6 border-t">
+          <div className="flex items-center gap-2 rounded-full h-12 px-4 shadow-sm border bg-background">
             <Input
               ref={inputRef}
               value={inputValue}
@@ -328,14 +331,14 @@ export function ProductChatSheet({ product, isOpen, onClose }: ProductChatSheetP
               onKeyDown={handleKeyDown}
               placeholder="Ask a question..."
               disabled={isLoading}
-              className="flex-1"
+              className="flex-1 border-0 shadow-none focus-visible:ring-0 h-auto p-0 bg-transparent"
               aria-label="Chat message input"
             />
             <Button
               onClick={handleSendMessage}
               disabled={!inputValue.trim() || isLoading}
               size="icon"
-              className="bg-[#2563EB] hover:bg-[#1d4ed8]"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground h-8 w-8 rounded-full transition-opacity focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               aria-label="Send message"
             >
               {isLoading ? (
@@ -345,7 +348,7 @@ export function ProductChatSheet({ product, isOpen, onClose }: ProductChatSheetP
               )}
             </Button>
           </div>
-          <p className="text-xs text-[#6B7280] mt-2">
+          <p className="text-xs text-muted-foreground mt-2">
             Session: {sessionId.slice(0, 8)}...
           </p>
         </div>

@@ -18,19 +18,19 @@ export default function Error({ error, reset }: ErrorProps) {
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="max-w-md w-full">
-        <Alert variant="destructive" className="bg-white">
+        <Alert variant="destructive" className="bg-card">
           <AlertTriangle className="h-5 w-5" />
           <AlertTitle className="text-lg">Something went wrong!</AlertTitle>
           <AlertDescription className="mt-4">
-            <p className="text-sm text-gray-600 mb-6">
+            <p className="text-sm text-muted-foreground mb-6">
               We apologize for the inconvenience. An unexpected error has occurred.
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
               <Button
                 onClick={reset}
-                className="gap-2 bg-[#2563EB] hover:bg-[#1d4ed8]"
+                className="gap-2"
               >
                 <RefreshCw className="h-4 w-4" />
                 Try again
@@ -48,4 +48,3 @@ export default function Error({ error, reset }: ErrorProps) {
     </div>
   );
 }
-

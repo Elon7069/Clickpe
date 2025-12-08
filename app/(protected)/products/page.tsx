@@ -39,14 +39,14 @@ function ProductsSkeleton() {
   return (
     <div className="flex flex-col lg:flex-row gap-8">
       {/* Sidebar Skeleton */}
-      <aside className="hidden lg:block w-72 flex-shrink-0">
-        <div className="sticky top-24 bg-white rounded-lg border p-6 animate-pulse">
-          <div className="h-6 bg-gray-200 rounded w-20 mb-4" />
+      <aside className="hidden lg:block w-64 flex-shrink-0">
+        <div className="sticky top-24 bg-card rounded-lg border p-6 animate-pulse">
+          <div className="h-6 bg-muted rounded w-20 mb-4" />
           <div className="space-y-4">
             {[...Array(5)].map((_, i) => (
               <div key={i}>
-                <div className="h-4 bg-gray-200 rounded w-24 mb-2" />
-                <div className="h-10 bg-gray-200 rounded" />
+                <div className="h-4 bg-muted rounded w-24 mb-2" />
+                <div className="h-10 bg-muted rounded" />
               </div>
             ))}
           </div>
@@ -55,8 +55,8 @@ function ProductsSkeleton() {
 
       {/* Grid Skeleton */}
       <div className="flex-1">
-        <div className="h-8 bg-gray-200 rounded w-48 mb-6 animate-pulse" />
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div className="h-8 bg-muted rounded w-48 mb-6 animate-pulse" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[...Array(6)].map((_, i) => (
             <ProductCardSkeleton key={i} />
           ))}
@@ -68,12 +68,12 @@ function ProductsSkeleton() {
 
 export default function ProductsPage() {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl md:text-4xl font-bold text-[#111827] mb-2">
+    <div className="max-w-7xl mx-auto px-6 py-8 space-y-10">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight">
           All Loan Products
         </h1>
-        <p className="text-lg text-[#6B7280]">
+        <p className="text-sm text-muted-foreground">
           Browse and filter our complete range of loan offerings
         </p>
       </div>

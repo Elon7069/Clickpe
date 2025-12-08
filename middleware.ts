@@ -39,7 +39,7 @@ export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   // Protected routes - redirect to login if not authenticated
-  const protectedRoutes = ['/dashboard', '/products', '/onboarding'];
+  const protectedRoutes = ['/dashboard', '/products', '/onboarding', '/profile'];
   const isProtectedRoute = protectedRoutes.some(route => 
     pathname.startsWith(route)
   );
@@ -64,7 +64,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Check if user needs to complete profile (for dashboard and products pages)
-  if (user && (pathname === '/dashboard' || pathname === '/products')) {
+  if (user && (pathname === '/dashboard' || pathname === '/products' || pathname === '/profile')) {
     // Fetch user profile to check if onboarding is complete
     const { data: userData } = await supabase
       .from('users')
@@ -74,7 +74,7 @@ export async function middleware(request: NextRequest) {
 
     const profileIncomplete = !userData?.annual_income || !userData?.credit_score;
     
-    if (profileIncomplete) {
+    if (profileIncomplete && pathname !== '/onboarding') {
       const url = request.nextUrl.clone();
       url.pathname = '/onboarding';
       return NextResponse.redirect(url);

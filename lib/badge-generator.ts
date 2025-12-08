@@ -7,77 +7,67 @@ import type { Product, ProductBadge } from '@/types';
 export function generateProductBadges(product: Product): ProductBadge[] {
   const badges: ProductBadge[] = [];
 
-  // Low APR badge (green) - if APR is below 10%
+  // Low APR badge (gray secondary) - if APR is below 10%
   if (product.rate_apr < 10) {
     badges.push({
       label: 'Low APR',
-      variant: 'default',
-      colorClass: 'bg-emerald-100 text-emerald-800 hover:bg-emerald-100',
+      variant: 'secondary',
+      colorClass: '',
     });
   }
 
-  // No Prepayment Fee badge (green) - if prepayment is allowed
+  // No Prepayment Fee badge (gray secondary) - if prepayment is allowed
   if (product.prepayment_allowed) {
     badges.push({
       label: 'No Prepayment Fee',
-      variant: 'default',
-      colorClass: 'bg-emerald-100 text-emerald-800 hover:bg-emerald-100',
+      variant: 'secondary',
+      colorClass: '',
     });
   }
 
-  // Fast Disbursal badge (green) - if disbursal speed is fast
+  // Fast Disbursal badge (gray secondary) - if disbursal speed is fast
   if (product.disbursal_speed === 'fast') {
     badges.push({
       label: 'Fast Disbursal',
-      variant: 'default',
-      colorClass: 'bg-emerald-100 text-emerald-800 hover:bg-emerald-100',
+      variant: 'secondary',
+      colorClass: '',
     });
   }
 
-  // Low Docs badge (green) - if documentation level is minimal
+  // Low Docs badge (gray secondary) - if documentation level is minimal
   if (product.docs_level === 'minimal') {
     badges.push({
       label: 'Low Docs',
-      variant: 'default',
-      colorClass: 'bg-emerald-100 text-emerald-800 hover:bg-emerald-100',
+      variant: 'secondary',
+      colorClass: '',
     });
   }
 
-  // Flexible Tenure badge (blue) - if max tenure is 60+ months
+  // Flexible Tenure badge (gray secondary) - if max tenure is 60+ months
   if (product.tenure_max_months >= 60) {
     badges.push({
       label: 'Flexible Tenure',
       variant: 'secondary',
-      colorClass: 'bg-blue-100 text-blue-800 hover:bg-blue-100',
+      colorClass: '',
     });
   }
 
-  // Minimum Income badge (blue) - always show
+  // Minimum Income badge (gray secondary) - always show
   badges.push({
     label: `Salary ≥ ₹${formatIndianCurrency(product.min_income)}`,
     variant: 'secondary',
-    colorClass: 'bg-blue-100 text-blue-800 hover:bg-blue-100',
+    colorClass: '',
   });
 
-  // Minimum Credit Score badge (blue) - always show
+  // Minimum Credit Score badge (gray secondary) - always show
   badges.push({
     label: `Credit Score ≥ ${product.min_credit_score}`,
     variant: 'secondary',
-    colorClass: 'bg-blue-100 text-blue-800 hover:bg-blue-100',
+    colorClass: '',
   });
 
-  // Limited Time Offer badge (orange) - show based on date (first week of month)
-  const dayOfMonth = new Date().getDate();
-  if (dayOfMonth <= 7) {
-    badges.push({
-      label: 'Limited Time Offer',
-      variant: 'outline',
-      colorClass: 'bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-100',
-    });
-  }
-
-  // Return 3-5 badges, prioritizing the most relevant ones
-  return badges.slice(0, 5);
+  // Return max 4 badges for regular cards
+  return badges.slice(0, 4);
 }
 
 /**
@@ -144,4 +134,5 @@ export function formatTenure(minMonths: number, maxMonths: number): string {
   
   return `${minYears}-${maxYears} years`;
 }
+
 

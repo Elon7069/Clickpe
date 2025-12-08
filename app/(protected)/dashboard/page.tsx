@@ -47,13 +47,13 @@ async function DashboardContent() {
   if (!products || products.length === 0) {
     return (
       <div className="text-center py-12">
-        <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-          <Sparkles className="h-8 w-8 text-gray-400" />
+        <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
+          <Sparkles className="h-8 w-8 text-muted-foreground" />
         </div>
-        <h3 className="text-lg font-semibold text-[#111827] mb-2">
+        <h3 className="text-lg font-semibold text-foreground mb-2">
           No matching products found
         </h3>
-        <p className="text-[#6B7280] max-w-md mx-auto">
+        <p className="text-muted-foreground max-w-md mx-auto">
           We couldn&apos;t find any loan products that match your profile. Try updating your information or check back later.
         </p>
       </div>
@@ -66,28 +66,28 @@ async function DashboardContent() {
   return (
     <>
       {/* Hero Section */}
-      <div className="mb-8">
-        <h1 className="text-3xl md:text-4xl font-bold text-[#111827] mb-2">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight">
           Welcome back, {displayName}!
         </h1>
-        <p className="text-lg text-[#6B7280]">
+        <p className="text-sm text-muted-foreground">
           Here are your top personalized loan matches
         </p>
       </div>
 
       {/* Best Match Card */}
-      <div className="mb-8">
-        <h2 className="sr-only">Best Match</h2>
+      <div className="space-y-6">
+        <h2 className="text-xl font-semibold">Best Match</h2>
         <ProductCard product={bestMatch} isBestMatch source="dashboard" />
       </div>
 
       {/* Other Recommendations */}
       {otherProducts.length > 0 && (
-        <div>
-          <h2 className="text-xl font-semibold text-[#111827] mb-4">
+        <div className="space-y-8">
+          <h2 className="text-xl font-semibold">
             More Recommendations
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {otherProducts.map((product) => (
               <ProductCard key={product.id} product={product} source="dashboard" />
             ))}
@@ -102,21 +102,22 @@ function DashboardSkeleton() {
   return (
     <>
       {/* Hero Skeleton */}
-      <div className="mb-8">
-        <div className="h-10 bg-gray-200 rounded w-3/4 max-w-md mb-2 animate-pulse" />
-        <div className="h-6 bg-gray-200 rounded w-1/2 max-w-sm animate-pulse" />
+      <div className="space-y-2">
+        <div className="h-9 bg-muted rounded w-3/4 max-w-md animate-pulse" />
+        <div className="h-4 bg-muted rounded w-1/2 max-w-sm animate-pulse" />
       </div>
 
       {/* Best Match Skeleton */}
-      <div className="mb-8">
+      <div className="space-y-6">
+        <div className="h-7 bg-muted rounded w-32 animate-pulse" />
         <ProductCardSkeleton isBestMatch />
       </div>
 
       {/* Other Products Skeleton */}
-      <div>
-        <div className="h-7 bg-gray-200 rounded w-48 mb-4 animate-pulse" />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {[...Array(4)].map((_, i) => (
+      <div className="space-y-8">
+        <div className="h-7 bg-muted rounded w-48 animate-pulse" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+          {[...Array(3)].map((_, i) => (
             <ProductCardSkeleton key={i} />
           ))}
         </div>
@@ -127,7 +128,7 @@ function DashboardSkeleton() {
 
 export default function DashboardPage() {
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="max-w-7xl mx-auto px-6 py-8 space-y-10">
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardContent />
       </Suspense>

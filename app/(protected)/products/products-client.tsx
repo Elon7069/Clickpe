@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { ProductCard } from '@/components/products/ProductCard';
-import { FilterSidebar } from '@/components/products/FilterSidebar';
+import { FilterBar } from '@/components/products/FilterBar';
 import { Sparkles } from 'lucide-react';
 import { DEFAULT_FILTERS, type FilterState } from '@/types';
 import type { Product } from '@/types/database.types';
@@ -69,13 +69,13 @@ export function ProductsClient({ products }: ProductsClientProps) {
   if (products.length === 0) {
     return (
       <div className="text-center py-12">
-        <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-          <Sparkles className="h-8 w-8 text-gray-400" />
+        <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
+          <Sparkles className="h-8 w-8 text-muted-foreground" />
         </div>
-        <h3 className="text-lg font-semibold text-[#111827] mb-2">
+        <h3 className="text-lg font-semibold text-foreground mb-2">
           No loan products available
         </h3>
-        <p className="text-[#6B7280] max-w-md mx-auto">
+        <p className="text-muted-foreground max-w-md mx-auto">
           We&apos;re currently updating our loan offerings. Please check back soon.
         </p>
       </div>
@@ -83,44 +83,34 @@ export function ProductsClient({ products }: ProductsClientProps) {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row gap-8">
-      {/* Filter Sidebar */}
-      <FilterSidebar
+    <div className="space-y-8">
+      {/* Filter Bar */}
+      <FilterBar
         filters={filters}
         onFilterChange={handleFilterChange}
         productCount={filteredProducts.length}
       />
 
-      {/* Products Grid */}
-      <div className="flex-1">
-        {/* Results count */}
-        <div className="mb-6">
-          <p className="text-[#6B7280]">
-            Showing <span className="font-semibold text-[#111827]">{filteredProducts.length}</span> products
+      {filteredProducts.length === 0 ? (
+        // No results after filtering
+        <div className="text-center py-16 bg-white rounded-xl border shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
+          <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
+            <Sparkles className="h-8 w-8 text-muted-foreground" />
+          </div>
+          <h3 className="text-lg font-semibold mb-2">
+            No products found
+          </h3>
+          <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
+            Try adjusting your filters to see more loan products.
           </p>
         </div>
-
-        {filteredProducts.length === 0 ? (
-          // No results after filtering
-          <div className="text-center py-12 bg-white rounded-lg border">
-            <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-              <Sparkles className="h-8 w-8 text-gray-400" />
-            </div>
-            <h3 className="text-lg font-semibold text-[#111827] mb-2">
-              No products found
-            </h3>
-            <p className="text-[#6B7280] max-w-md mx-auto">
-              Try adjusting your filters to see more loan products.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} source="all_products" />
-            ))}
-          </div>
-        )}
-      </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+          {filteredProducts.map((product) => (
+            <ProductCard key={product.id} product={product} source="all_products" />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

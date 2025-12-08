@@ -127,7 +127,7 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
           maxLength={10}
           className="mt-1"
         />
-        <p className="text-sm text-[#6B7280] mt-1">
+        <p className="text-sm text-muted-foreground mt-1">
           Enter a 10-digit mobile number starting with 6-9
         </p>
       </div>
@@ -145,9 +145,9 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
           placeholder="Enter your annual income"
           required={isOnboarding}
           min="0"
-          className="mt-1"
+          className="mt-1 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         />
-        <p className="text-sm text-[#6B7280] mt-1">
+        <p className="text-sm text-muted-foreground mt-1">
           This helps us match you with eligible loan products
         </p>
       </div>
@@ -166,9 +166,9 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
           required={isOnboarding}
           min="300"
           max="900"
-          className="mt-1"
+          className="mt-1 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         />
-        <p className="text-sm text-[#6B7280] mt-1">
+        <p className="text-sm text-muted-foreground mt-1">
           Don&apos;t know your score? You can update it later
         </p>
       </div>
@@ -219,7 +219,7 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
 
       <Button 
         type="submit" 
-        className="w-full bg-[#2563EB] hover:bg-[#1d4ed8]" 
+        className="w-full bg-primary hover:opacity-90 text-primary-foreground transition-opacity focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" 
         disabled={loading}
       >
         {loading ? 'Saving...' : isOnboarding ? 'Continue to Dashboard' : 'Save Changes'}

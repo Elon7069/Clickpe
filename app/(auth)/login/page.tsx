@@ -40,7 +40,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center space-y-2">
           <div className="mx-auto w-20 h-20 mb-4 relative flex items-center justify-center bg-transparent">
@@ -53,10 +53,10 @@ export default function LoginPage() {
               priority
             />
           </div>
-          <CardTitle className="text-2xl font-bold text-[#111827]">
+          <CardTitle className="text-2xl font-bold text-foreground">
             Welcome to ClickPe
           </CardTitle>
-          <CardDescription className="text-[#6B7280]">
+          <CardDescription className="text-muted-foreground">
             Sign in to access personalized loan recommendations
           </CardDescription>
         </CardHeader>
@@ -72,7 +72,7 @@ export default function LoginPage() {
           <Button
             onClick={handleGoogleLogin}
             disabled={isLoading}
-            className="w-full h-12 bg-white hover:bg-gray-50 text-[#111827] border border-gray-200 shadow-sm"
+            className="w-full h-12 bg-card hover:bg-muted text-foreground border border-border shadow-sm"
           >
             {isLoading ? (
               <Loader2 className="mr-2 h-5 w-5 animate-spin" />
@@ -99,9 +99,9 @@ export default function LoginPage() {
             Continue with Google
           </Button>
 
-          <div className="text-center text-sm text-[#6B7280]">
+          <div className="text-center text-sm text-muted-foreground">
             Don&apos;t have an account?{' '}
-            <Link href="/signup" className="text-[#2563EB] hover:underline font-medium">
+            <Link href="/signup" className="text-primary hover:underline font-medium">
               Sign up
             </Link>
           </div>

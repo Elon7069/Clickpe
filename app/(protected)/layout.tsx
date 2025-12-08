@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { LoadingBar } from '@/components/ui/loading-bar';
 import type { User } from '@/types';
 
 export default async function ProtectedLayout({
@@ -28,8 +29,9 @@ export default async function ProtectedLayout({
 
   return (
     <div className="min-h-screen flex flex-col">
+      <LoadingBar />
       <Header user={user} />
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="flex-1 page-transition">
         {children}
       </main>
       <Footer />

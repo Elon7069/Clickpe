@@ -32,18 +32,18 @@ export function ChatMessage({ role, content, timestamp }: ChatMessageProps) {
       className={`flex gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
     >
       {/* Avatar */}
-      <Avatar className={`h-8 w-8 flex-shrink-0 ${isUser ? 'bg-[#2563EB]' : 'bg-gray-100'}`}>
-        <AvatarFallback className={isUser ? 'bg-[#2563EB] text-white' : 'bg-gray-100 text-gray-600'}>
+      <Avatar className="h-8 w-8 flex-shrink-0">
+        <AvatarFallback className={isUser ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}>
           {isUser ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
         </AvatarFallback>
       </Avatar>
 
       {/* Message Bubble */}
       <div
-        className={`max-w-[80%] rounded-2xl px-4 py-2.5 ${
+        className={`max-w-[80%] rounded-lg p-3 ${
           isUser
-            ? 'bg-[#2563EB] text-white rounded-br-md'
-            : 'bg-gray-100 text-[#111827] rounded-bl-md'
+            ? 'bg-primary text-white ml-auto'
+            : 'bg-muted border rounded-lg shadow-sm'
         }`}
       >
         <p className="text-sm leading-relaxed whitespace-pre-wrap">
@@ -51,7 +51,7 @@ export function ChatMessage({ role, content, timestamp }: ChatMessageProps) {
         </p>
         <p
           className={`text-[10px] mt-1 ${
-            isUser ? 'text-blue-200' : 'text-gray-400'
+            isUser ? 'text-white/70' : 'text-muted-foreground'
           }`}
         >
           {timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -60,4 +60,5 @@ export function ChatMessage({ role, content, timestamp }: ChatMessageProps) {
     </div>
   );
 }
+
 

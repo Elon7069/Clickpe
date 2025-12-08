@@ -86,29 +86,26 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
 
   const FilterContent = () => (
     <div className="space-y-6">
-      {/* Bank Search - New Simple Implementation */}
+      {/* Bank Search */}
       <div>
-        <Label htmlFor="bank-search" className="text-sm font-medium text-[#111827] mb-2 block">
+        <Label htmlFor="bank-search" className="text-sm font-medium mb-2 block">
           Search Bank
         </Label>
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none z-10" />
-          <input
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none z-10" />
+          <Input
             id="bank-search"
             type="text"
-            placeholder="Type bank name (e.g., HDFC Bank, State Bank)..."
+            placeholder="Type bank name..."
             value={searchInput}
             onChange={(e) => {
-              // Direct value update - supports all characters including spaces
               const newValue = e.target.value;
               setSearchInput(newValue);
               
-              // Clear previous debounce timer
               if (debounceTimerRef.current) {
                 clearTimeout(debounceTimerRef.current);
               }
               
-              // Debounce the filter update
               debounceTimerRef.current = setTimeout(() => {
                 isInternalUpdateRef.current = true;
                 const updatedFilters = { ...localFilters, bankSearch: newValue };
@@ -116,7 +113,7 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
                 onFilterChange(updatedFilters);
               }, 300);
             }}
-            className="pl-10 pr-10 h-9 w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm transition-all outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 disabled:cursor-not-allowed disabled:opacity-50"
+            className="pl-10 pr-10 h-10"
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"
@@ -135,7 +132,7 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
                 setLocalFilters(clearedFilters);
                 onFilterChange(clearedFilters);
               }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-0.5"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-0.5 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               aria-label="Clear search"
             >
               <X className="h-4 w-4" />
@@ -148,7 +145,7 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
 
       {/* APR Range */}
       <div>
-        <Label className="text-sm font-medium text-[#111827] mb-3 block">
+        <Label className="text-sm font-medium mb-3 block">
           APR Range
         </Label>
         <div className="px-1">
@@ -160,7 +157,7 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
             step={0.5}
             className="mb-2"
           />
-          <div className="flex justify-between text-sm text-[#6B7280]">
+          <div className="flex justify-between text-sm text-muted-foreground">
             <span>{localFilters.aprRange[0]}%</span>
             <span>{localFilters.aprRange[1]}%</span>
           </div>
@@ -171,7 +168,7 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
 
       {/* Minimum Income Range */}
       <div>
-        <Label className="text-sm font-medium text-[#111827] mb-3 block">
+        <Label className="text-sm font-medium mb-3 block">
           Minimum Income
         </Label>
         <div className="px-1">
@@ -183,7 +180,7 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
             step={5000}
             className="mb-2"
           />
-          <div className="flex justify-between text-sm text-[#6B7280]">
+          <div className="flex justify-between text-sm text-muted-foreground">
             <span>{formatCurrency(localFilters.minIncomeRange[0])}</span>
             <span>{formatCurrency(localFilters.minIncomeRange[1])}</span>
           </div>
@@ -194,7 +191,7 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
 
       {/* Credit Score Range */}
       <div>
-        <Label className="text-sm font-medium text-[#111827] mb-3 block">
+        <Label className="text-sm font-medium mb-3 block">
           Minimum Credit Score
         </Label>
         <div className="px-1">
@@ -206,7 +203,7 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
             step={10}
             className="mb-2"
           />
-          <div className="flex justify-between text-sm text-[#6B7280]">
+          <div className="flex justify-between text-sm text-muted-foreground">
             <span>{localFilters.creditScoreRange[0]}</span>
             <span>{localFilters.creditScoreRange[1]}</span>
           </div>
@@ -217,7 +214,7 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
 
       {/* Loan Type Checkboxes */}
       <div>
-        <Label className="text-sm font-medium text-[#111827] mb-3 block">
+        <Label className="text-sm font-medium mb-3 block">
           Loan Type
         </Label>
         <div className="space-y-3">
@@ -227,10 +224,11 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
                 id={`type-${type}`}
                 checked={localFilters.selectedTypes.includes(type)}
                 onCheckedChange={(checked) => handleLoanTypeChange(type, checked as boolean)}
+                className="focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               />
               <Label
                 htmlFor={`type-${type}`}
-                className="text-sm text-[#6B7280] cursor-pointer"
+                className="text-sm text-muted-foreground cursor-pointer"
               >
                 {LOAN_TYPE_LABELS[type]}
               </Label>
@@ -258,11 +256,11 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-72 flex-shrink-0">
-        <div className="sticky top-24 bg-white rounded-lg border p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold text-[#111827]">Filters</h2>
-            <span className="text-sm text-[#6B7280]">{productCount} products</span>
+      <aside className="hidden lg:block w-64 flex-shrink-0">
+        <div className="sticky top-24 bg-card rounded-md border shadow-sm p-6">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-lg font-semibold">Filters</h2>
+            <span className="text-sm text-muted-foreground">{productCount} products</span>
           </div>
           <FilterContent />
         </div>
@@ -272,11 +270,11 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
       <div className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40">
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger asChild>
-            <Button className="shadow-lg bg-[#2563EB] hover:bg-[#1d4ed8]">
+            <Button className="shadow-lg bg-primary hover:opacity-90 text-primary-foreground h-12 transition-opacity">
               <SlidersHorizontal className="h-4 w-4 mr-2" />
               Filters
               {hasActiveFilters && (
-                <span className="ml-2 bg-white text-[#2563EB] rounded-full w-5 h-5 text-xs flex items-center justify-center">
+                <span className="ml-2 bg-background text-primary rounded-full w-5 h-5 text-xs flex items-center justify-center">
                   !
                 </span>
               )}
@@ -285,8 +283,8 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
           <SheetContent side="bottom" className="h-[85vh] rounded-t-2xl">
             <SheetHeader className="pb-4">
               <div className="flex items-center justify-between">
-                <SheetTitle>Filters</SheetTitle>
-                <span className="text-sm text-[#6B7280]">{productCount} products</span>
+                <SheetTitle className="text-foreground">Filters</SheetTitle>
+                <span className="text-sm text-muted-foreground">{productCount} products</span>
               </div>
             </SheetHeader>
             <div className="overflow-y-auto h-[calc(100%-60px)] pb-20">

@@ -51,8 +51,8 @@ export function Header({ user }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
-      <nav className="container mx-auto flex h-16 items-center justify-between px-4">
+    <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b h-16">
+      <nav className="max-w-7xl mx-auto px-6 flex items-center justify-between h-full">
         {/* Logo */}
         <Link 
           href="/dashboard" 
@@ -69,21 +69,21 @@ export function Header({ user }: HeaderProps) {
               priority
             />
           </div>
-          <span className="font-bold text-xl text-[#111827] hidden sm:inline">
+          <span className="font-bold text-xl text-foreground hidden sm:inline">
             ClickPe
           </span>
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center gap-1">
+        <div className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`text-sm font-medium transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                 isActive(link.href)
-                  ? 'bg-[#2563EB]/10 text-[#2563EB]'
-                  : 'text-[#6B7280] hover:text-[#111827] hover:bg-gray-100'
+                  ? 'text-primary font-semibold'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               {link.label}
@@ -101,8 +101,8 @@ export function Header({ user }: HeaderProps) {
                   className="relative h-10 w-10 rounded-full"
                   aria-label="User menu"
                 >
-                  <Avatar className="h-10 w-10 border-2 border-gray-200">
-                    <AvatarFallback className="bg-[#2563EB] text-white font-medium">
+                  <Avatar className="h-10 w-10 border-2 border-border">
+                    <AvatarFallback className="bg-primary text-primary-foreground font-medium">
                       {getInitials(user.display_name || user.email)}
                     </AvatarFallback>
                   </Avatar>
@@ -110,10 +110,10 @@ export function Header({ user }: HeaderProps) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
                 <div className="flex flex-col space-y-1 p-2">
-                  <p className="text-sm font-medium text-[#111827]">
+                  <p className="text-sm font-medium text-foreground">
                     {user.display_name}
                   </p>
-                  <p className="text-xs text-[#6B7280]">{user.email}</p>
+                  <p className="text-xs text-muted-foreground">{user.email}</p>
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
@@ -147,14 +147,15 @@ export function Header({ user }: HeaderProps) {
             </Button>
           </SheetTrigger>
           <SheetContent side="right" className="w-[300px] sm:w-[350px]">
-            <div className="flex flex-col h-full">
+              <div className="flex flex-col h-full">
               <div className="flex items-center justify-between mb-8">
-                <span className="font-bold text-xl text-[#111827]">Menu</span>
+                <span className="font-bold text-xl text-foreground">Menu</span>
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="Close menu"
+                  className="focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   <X className="h-5 w-5" />
                 </Button>
@@ -169,10 +170,10 @@ export function Header({ user }: HeaderProps) {
                       key={link.href}
                       href={link.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-medium transition-colors ${
+                      className={`flex items-center gap-3 px-4 py-3 text-base font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                         isActive(link.href)
-                          ? 'bg-[#2563EB]/10 text-[#2563EB]'
-                          : 'text-[#6B7280] hover:text-[#111827] hover:bg-gray-100'
+                          ? 'text-primary font-semibold'
+                          : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       <Icon className="h-5 w-5" />
@@ -186,25 +187,25 @@ export function Header({ user }: HeaderProps) {
               {user && (
                 <div className="mt-auto pt-6 border-t">
                   <div className="flex items-center gap-3 px-4 py-3 mb-2">
-                    <Avatar className="h-10 w-10 border-2 border-gray-200">
-                      <AvatarFallback className="bg-[#2563EB] text-white font-medium">
+                    <Avatar className="h-10 w-10 border-2 border-border">
+                      <AvatarFallback className="bg-primary text-primary-foreground font-medium">
                         {getInitials(user.display_name || user.email)}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col">
-                      <span className="text-sm font-medium text-[#111827]">
+                      <span className="text-sm font-medium text-foreground">
                         {user.display_name}
                       </span>
-                      <span className="text-xs text-[#6B7280]">{user.email}</span>
+                      <span className="text-xs text-muted-foreground">{user.email}</span>
                     </div>
                   </div>
                   <Link
                     href="/profile"
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-lg text-base font-medium transition-colors mb-2 ${
+                    className={`flex items-center gap-3 px-4 py-3 text-base font-medium transition-colors mb-2 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                       isActive('/profile')
-                        ? 'bg-[#2563EB]/10 text-[#2563EB]'
-                        : 'text-[#6B7280] hover:text-[#111827] hover:bg-gray-100'
+                        ? 'text-primary font-semibold'
+                        : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
                     <UserIcon className="h-5 w-5" />

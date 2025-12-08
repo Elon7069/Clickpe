@@ -1,10 +1,10 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MessageCircle, Trophy, Percent, Calendar, Wallet, CreditCard, TrendingUp } from 'lucide-react';
+import { MessageCircle, Trophy, TrendingUp, Percent, Wallet, Award, Clock } from 'lucide-react';
 import { generateProductBadges, formatAPR, formatTenure, getLoanTypeLabel } from '@/lib/badge-generator';
 import { ProductChatSheet } from '@/components/chat/ProductChatSheet';
 import type { ProductWithMatch } from '@/types/database.types';
@@ -22,7 +22,6 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
   
   const badges = generateProductBadges(product);
 
-  // Helper to determine device type
   const getDeviceType = (): 'mobile' | 'tablet' | 'desktop' => {
     if (typeof window === 'undefined') return 'desktop';
     const width = window.innerWidth;
@@ -31,15 +30,12 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
     return 'desktop';
   };
 
-  // Track product view on mount and unmount
   useEffect(() => {
-    // Track initial view
     if (!hasTrackedRef.current) {
       trackView(0);
       hasTrackedRef.current = true;
     }
 
-    // Track view duration on unmount
     return () => {
       const duration = Math.floor((Date.now() - viewStartTime) / 1000);
       trackView(duration);
@@ -59,7 +55,6 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
         }),
       });
     } catch (error) {
-      // Silently fail - tracking shouldn't break the UI
       console.error('Failed to track view:', error);
     }
   };
@@ -72,144 +67,210 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
     }).format(amount);
   };
 
-  return (
-    <>
-      <Card
-        className={`group relative overflow-hidden transition-all duration-200 hover:shadow-lg hover:-translate-y-1 ${
-          isBestMatch
-            ? 'border-2 border-amber-400 bg-gradient-to-br from-amber-50 to-white shadow-amber-100/50'
-            : 'border border-gray-200 bg-white'
-        }`}
-      >
-        {/* Best Match Badge */}
-        {isBestMatch && (
-          <div className="absolute top-0 left-0 right-0 bg-gradient-to-r from-amber-500 to-amber-400 text-white text-sm font-semibold py-1.5 px-4 flex items-center justify-center gap-2">
-            <Trophy className="h-4 w-4" />
-            Best Match
-          </div>
-        )}
-
-        <CardHeader className={`pb-3 ${isBestMatch ? 'pt-12' : 'pt-6'}`}>
-          {/* Match Score Badge */}
-          {product.match_score !== undefined && (
-            <div className="mb-2">
-              <Badge className="bg-emerald-500 hover:bg-emerald-600 text-white flex items-center gap-1 w-fit">
-                <TrendingUp className="h-3 w-3" />
-                {product.match_score}% Match
+  // Best Match card - Premium styling
+  if (isBestMatch) {
+    return (
+      <>
+        <Card className="border-2 border-accent bg-gradient-to-br from-accent/5 to-white rounded-lg p-10 shadow-[0_4px_12px_rgba(245,158,11,0.15)] hover:shadow-[0_8px_24px_rgba(245,158,11,0.25)] hover:-translate-y-1 transition-all duration-200 animate-fadeIn">
+          <div className="space-y-8">
+            {/* Premium Header */}
+            <div className="flex flex-wrap items-center gap-3">
+              <Badge className="bg-accent text-accent-foreground px-3 py-1 shadow-sm">
+                <Trophy className="h-3.5 w-3.5 mr-1.5" />
+                Best Match
+              </Badge>
+              {product.match_score !== undefined && (
+                <Badge className="bg-success text-white px-3 py-1 shadow-sm">
+                  <TrendingUp className="h-3.5 w-3.5 mr-1.5" />
+                  {product.match_score}% Match
+                </Badge>
+              )}
+              <Badge variant="outline" className="px-2 py-1">
+                {getLoanTypeLabel(product.type)}
               </Badge>
             </div>
-          )}
 
-          {/* Loan Type Tag */}
-          <div className="mb-2">
-            <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200 text-xs">
-              {getLoanTypeLabel(product.type)}
-            </Badge>
+            {/* Title Section */}
+            <div className="space-y-2">
+              <h3 className="text-2xl font-bold tracking-tight">{product.name}</h3>
+              <p className="text-sm text-muted-foreground">{product.bank}</p>
+            </div>
+
+            {/* Premium Stats Grid */}
+            <div className="grid grid-cols-2 gap-6">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-lg bg-white shadow-sm">
+                  <Percent size={20} className="text-primary" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">APR</p>
+                  <p className="font-semibold text-xl">{formatAPR(product.rate_apr)}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-lg bg-white shadow-sm">
+                  <Wallet size={20} className="text-primary" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Min Income</p>
+                  <p className="font-semibold text-xl">{formatCurrency(product.min_income)}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-lg bg-white shadow-sm">
+                  <Award size={20} className="text-primary" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Credit Score</p>
+                  <p className="font-semibold text-xl">{product.min_credit_score}+</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-lg bg-white shadow-sm">
+                  <Clock size={20} className="text-primary" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Tenure</p>
+                  <p className="font-semibold text-xl">
+                    {formatTenure(product.tenure_min_months, product.tenure_max_months)}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Feature Badges - Max 3 */}
+            {badges.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {badges.slice(0, 3).map((badge, index) => (
+                  <Badge key={index} variant="secondary" className="text-[11px] px-2 py-0.5">
+                    {badge.label}
+                  </Badge>
+                ))}
+              </div>
+            )}
+
+            {/* Match Reasons */}
+            {product.match_reasons && product.match_reasons.length > 0 && (
+              <div className="p-4 bg-white rounded-lg border space-y-2">
+                <p className="text-sm font-semibold">Why this matches you:</p>
+                <ul className="space-y-1.5">
+                  {product.match_reasons.slice(0, 3).map((reason, index) => (
+                    <li key={index} className="text-xs text-muted-foreground leading-relaxed flex items-start">
+                      <span className="text-primary mr-2 mt-0.5">•</span>
+                      {reason}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Premium CTA */}
+            <Button 
+              onClick={() => setIsChatOpen(true)} 
+              className="w-full shadow-sm hover:shadow-md h-11 transition-all duration-200"
+              size="lg"
+            >
+              <MessageCircle className="h-4 w-4 mr-2" />
+              Ask About Product
+            </Button>
+          </div>
+        </Card>
+
+        <ProductChatSheet
+          product={product}
+          isOpen={isChatOpen}
+          onClose={() => setIsChatOpen(false)}
+        />
+      </>
+    );
+  }
+
+  // Regular card - Premium clean design
+  return (
+    <>
+      <Card className="p-8 bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:border-primary/20 hover:-translate-y-1 transition-all duration-200 rounded-xl animate-fadeIn">
+        <div className="space-y-6">
+          {/* Header */}
+          <div className="space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <Badge variant="outline" className="text-xs px-2 py-0.5">
+                {getLoanTypeLabel(product.type)}
+              </Badge>
+              {product.match_score !== undefined && (
+                <Badge className="bg-success text-white text-[11px] px-2 py-0.5">
+                  {product.match_score}% Match
+                </Badge>
+              )}
+            </div>
+            
+            <div>
+              <h3 className="text-lg font-semibold leading-tight tracking-tight">{product.name}</h3>
+              <p className="text-sm text-muted-foreground mt-1">{product.bank}</p>
+            </div>
           </div>
 
-          {/* Product Name & Bank */}
-          <h3 className={`font-bold text-[#111827] leading-tight ${isBestMatch ? 'text-xl' : 'text-lg'}`}>
-            {product.name}
-          </h3>
-          <p className="text-sm text-[#6B7280] mt-1">{product.bank}</p>
-        </CardHeader>
-
-        <CardContent className="pb-4">
-          {/* Key Stats Grid */}
-          <div className="grid grid-cols-2 gap-4 mb-4">
+          {/* Stats Grid */}
+          <div className="grid grid-cols-2 gap-4">
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-blue-50">
-                <Percent className="h-4 w-4 text-[#2563EB]" />
-              </div>
+              <Percent size={16} className="text-primary" />
               <div>
-                <p className="text-xs text-[#6B7280]">APR</p>
-                <p className="font-semibold text-[#111827]">{formatAPR(product.rate_apr)}</p>
+                <p className="text-xs text-muted-foreground">APR</p>
+                <p className="font-semibold text-lg">{formatAPR(product.rate_apr)}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-emerald-50">
-                <Wallet className="h-4 w-4 text-emerald-600" />
-              </div>
+              <Wallet size={16} className="text-primary" />
               <div>
-                <p className="text-xs text-[#6B7280]">Min Income</p>
-                <p className="font-semibold text-[#111827]">{formatCurrency(product.min_income)}</p>
+                <p className="text-xs text-muted-foreground">Min Income</p>
+                <p className="font-semibold text-sm">{formatCurrency(product.min_income)}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-purple-50">
-                <CreditCard className="h-4 w-4 text-purple-600" />
-              </div>
+              <Award size={16} className="text-primary" />
               <div>
-                <p className="text-xs text-[#6B7280]">Credit Score</p>
-                <p className="font-semibold text-[#111827]">{product.min_credit_score}+</p>
+                <p className="text-xs text-muted-foreground">Credit Score</p>
+                <p className="font-semibold text-lg">{product.min_credit_score}+</p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-amber-50">
-                <Calendar className="h-4 w-4 text-amber-600" />
-              </div>
+              <Clock size={16} className="text-primary" />
               <div>
-                <p className="text-xs text-[#6B7280]">Tenure</p>
-                <p className="font-semibold text-[#111827]">
+                <p className="text-xs text-muted-foreground">Tenure</p>
+                <p className="font-semibold text-sm">
                   {formatTenure(product.tenure_min_months, product.tenure_max_months)}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Dynamic Badges */}
-          <div className="flex flex-wrap gap-2 mb-4">
-            {badges.slice(0, isBestMatch ? 5 : 3).map((badge, index) => (
-              <Badge
-                key={index}
-                variant={badge.variant}
-                className={`text-xs ${badge.colorClass}`}
-              >
-                {badge.label}
-              </Badge>
-            ))}
-          </div>
-
-          {/* Match Reasons */}
-          {product.match_reasons && product.match_reasons.length > 0 && (
-            <div className="mb-4 p-3 bg-emerald-50 rounded-lg border border-emerald-100">
-              <p className="text-sm font-medium text-emerald-900 mb-2">
-                Why this matches you:
-              </p>
-              <ul className="space-y-1">
-                {product.match_reasons.slice(0, 3).map((reason, index) => (
-                  <li key={index} className="text-sm text-emerald-800 flex items-start">
-                    <span className="text-emerald-600 mr-2">•</span>
-                    {reason}
-                  </li>
-                ))}
-              </ul>
+          {/* Feature Badges - Max 3 */}
+          {badges.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {badges.slice(0, 3).map((badge, index) => (
+                <Badge key={index} variant="secondary" className="text-[11px] px-2 py-0.5">
+                  {badge.label}
+                </Badge>
+              ))}
             </div>
           )}
 
-          {/* Summary */}
-          <p className="text-sm text-[#6B7280] line-clamp-2">{product.summary}</p>
-        </CardContent>
-
-        <CardFooter className="pt-0 pb-6">
-          <Button
-            onClick={() => setIsChatOpen(true)}
-            className={`w-full ${
-              isBestMatch
-                ? 'bg-amber-500 hover:bg-amber-600 text-white'
-                : 'bg-[#2563EB] hover:bg-[#1d4ed8] text-white'
-            }`}
+          {/* CTA */}
+          <Button 
+            onClick={() => setIsChatOpen(true)} 
+            className="w-full shadow-sm hover:shadow-md h-11 transition-all duration-200"
           >
             <MessageCircle className="h-4 w-4 mr-2" />
             Ask About Product
           </Button>
-        </CardFooter>
+        </div>
       </Card>
 
-      {/* Chat Sheet */}
       <ProductChatSheet
         product={product}
         isOpen={isChatOpen}
@@ -218,4 +279,3 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
     </>
   );
 }
-

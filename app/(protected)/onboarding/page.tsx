@@ -25,10 +25,10 @@ export default async function OnboardingPage() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white rounded-lg shadow-md p-8">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-[#111827] mb-2">
+            <h1 className="text-3xl font-bold text-foreground mb-2">
               Complete Your Profile
             </h1>
-            <p className="text-[#6B7280]">
+            <p className="text-muted-foreground">
               Help us find the best loan matches for you by providing some basic information
             </p>
           </div>
@@ -39,4 +39,5 @@ export default async function OnboardingPage() {
     </div>
   );
 }
+
 

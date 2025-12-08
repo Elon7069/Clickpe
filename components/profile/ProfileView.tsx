@@ -50,13 +50,13 @@ export function ProfileView({ user }: ProfileViewProps) {
 
   if (isEditing) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-8">
+      <div className="bg-card rounded-lg shadow-md p-8">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-[#111827] mb-2">
+            <h1 className="text-3xl font-bold text-foreground mb-2">
               Edit Profile
             </h1>
-            <p className="text-[#6B7280]">
+            <p className="text-muted-foreground">
               Update your information to get better loan recommendations
             </p>
           </div>
@@ -65,22 +65,23 @@ export function ProfileView({ user }: ProfileViewProps) {
             size="icon"
             onClick={() => setIsEditing(false)}
             aria-label="Cancel editing"
+            className="focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <X className="h-5 w-5" />
           </Button>
         </div>
 
         {/* Profile Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 p-4 bg-gray-50 rounded-lg">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 p-4 bg-muted rounded-lg">
           <div className="text-center">
-            <p className="text-sm text-[#6B7280] mb-1">Email</p>
-            <p className="text-sm font-medium text-[#111827] truncate">
+            <p className="text-sm text-muted-foreground mb-1">Email</p>
+            <p className="text-sm font-medium text-foreground truncate">
               {user.email}
             </p>
           </div>
           <div className="text-center">
-            <p className="text-sm text-[#6B7280] mb-1">Member Since</p>
-            <p className="text-sm font-medium text-[#111827]">
+            <p className="text-sm text-muted-foreground mb-1">Member Since</p>
+            <p className="text-sm font-medium text-foreground">
               {user.created_at
                 ? new Date(user.created_at).toLocaleDateString('en-US', {
                     month: 'short',
@@ -90,8 +91,8 @@ export function ProfileView({ user }: ProfileViewProps) {
             </p>
           </div>
           <div className="text-center">
-            <p className="text-sm text-[#6B7280] mb-1">Last Updated</p>
-            <p className="text-sm font-medium text-[#111827]">
+            <p className="text-sm text-muted-foreground mb-1">Last Updated</p>
+            <p className="text-sm font-medium text-foreground">
               {user.updated_at
                 ? new Date(user.updated_at).toLocaleDateString('en-US', {
                     month: 'short',
@@ -109,11 +110,11 @@ export function ProfileView({ user }: ProfileViewProps) {
         />
 
         {/* Information Card */}
-        <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <h3 className="text-sm font-semibold text-blue-900 mb-2">
+        <div className="mt-6 bg-primary/5 border border-primary/20 rounded-lg p-4">
+          <h3 className="text-sm font-semibold text-foreground mb-2">
             💡 Why update your profile?
           </h3>
-          <ul className="text-sm text-blue-800 space-y-1 list-disc list-inside">
+          <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
             <li>Get more accurate loan matches based on your current situation</li>
             <li>Your income and credit score help us find the best rates</li>
             <li>Preferred loan types ensure you see relevant products</li>
@@ -127,19 +128,19 @@ export function ProfileView({ user }: ProfileViewProps) {
   return (
     <>
       {/* Profile Card */}
-      <div className="bg-white rounded-lg shadow-md p-8">
+      <div className="bg-card rounded-lg shadow-md p-8">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-[#111827] mb-2">
+            <h1 className="text-3xl font-bold text-foreground mb-2">
               My Profile
             </h1>
-            <p className="text-[#6B7280]">
+            <p className="text-muted-foreground">
               View your profile information and preferences
             </p>
           </div>
           <Button
             onClick={() => setIsEditing(true)}
-            className="bg-[#2563EB] hover:bg-[#1d4ed8]"
+            className="bg-primary hover:opacity-90 text-primary-foreground transition-opacity focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <Edit2 className="mr-2 h-4 w-4" />
             Edit Profile
@@ -147,16 +148,16 @@ export function ProfileView({ user }: ProfileViewProps) {
         </div>
 
         {/* Profile Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 p-4 bg-gray-50 rounded-lg">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 p-4 bg-muted rounded-lg">
           <div className="text-center">
-            <p className="text-sm text-[#6B7280] mb-1">Email</p>
-            <p className="text-sm font-medium text-[#111827] truncate">
+            <p className="text-sm text-muted-foreground mb-1">Email</p>
+            <p className="text-sm font-medium text-foreground truncate">
               {user.email}
             </p>
           </div>
           <div className="text-center">
-            <p className="text-sm text-[#6B7280] mb-1">Member Since</p>
-            <p className="text-sm font-medium text-[#111827]">
+            <p className="text-sm text-muted-foreground mb-1">Member Since</p>
+            <p className="text-sm font-medium text-foreground">
               {user.created_at
                 ? new Date(user.created_at).toLocaleDateString('en-US', {
                     month: 'short',
@@ -166,8 +167,8 @@ export function ProfileView({ user }: ProfileViewProps) {
             </p>
           </div>
           <div className="text-center">
-            <p className="text-sm text-[#6B7280] mb-1">Last Updated</p>
-            <p className="text-sm font-medium text-[#111827]">
+            <p className="text-sm text-muted-foreground mb-1">Last Updated</p>
+            <p className="text-sm font-medium text-foreground">
               {user.updated_at
                 ? new Date(user.updated_at).toLocaleDateString('en-US', {
                     month: 'short',
@@ -185,60 +186,60 @@ export function ProfileView({ user }: ProfileViewProps) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Display Name */}
                 <div>
-                  <p className="text-sm font-medium text-[#6B7280] mb-1">
+                  <p className="text-sm font-medium text-muted-foreground mb-1">
                     Full Name
                   </p>
-                  <p className="text-base font-semibold text-[#111827]">
+                  <p className="text-base font-semibold text-foreground">
                     {user.display_name || 'Not set'}
                   </p>
                 </div>
 
                 {/* Phone */}
                 <div>
-                  <p className="text-sm font-medium text-[#6B7280] mb-1">
+                  <p className="text-sm font-medium text-muted-foreground mb-1">
                     Phone Number
                   </p>
-                  <p className="text-base font-semibold text-[#111827]">
+                  <p className="text-base font-semibold text-foreground">
                     {user.phone || 'Not set'}
                   </p>
                 </div>
 
                 {/* Annual Income */}
                 <div>
-                  <p className="text-sm font-medium text-[#6B7280] mb-1">
+                  <p className="text-sm font-medium text-muted-foreground mb-1">
                     Annual Income
                   </p>
-                  <p className="text-base font-semibold text-[#111827]">
+                  <p className="text-base font-semibold text-foreground">
                     {formatCurrency(user.annual_income)}
                   </p>
                 </div>
 
                 {/* Credit Score */}
                 <div>
-                  <p className="text-sm font-medium text-[#6B7280] mb-1">
+                  <p className="text-sm font-medium text-muted-foreground mb-1">
                     Credit Score
                   </p>
-                  <p className="text-base font-semibold text-[#111827]">
+                  <p className="text-base font-semibold text-foreground">
                     {user.credit_score || 'Not set'}
                   </p>
                 </div>
 
                 {/* Employment Type */}
                 <div>
-                  <p className="text-sm font-medium text-[#6B7280] mb-1">
+                  <p className="text-sm font-medium text-muted-foreground mb-1">
                     Employment Type
                   </p>
-                  <p className="text-base font-semibold text-[#111827]">
+                  <p className="text-base font-semibold text-foreground">
                     {formatEmploymentType(user.employment_type)}
                   </p>
                 </div>
 
                 {/* Preferred Loan Types */}
                 <div className="md:col-span-2">
-                  <p className="text-sm font-medium text-[#6B7280] mb-1">
+                  <p className="text-sm font-medium text-muted-foreground mb-1">
                     Preferred Loan Types
                   </p>
-                  <p className="text-base font-semibold text-[#111827]">
+                  <p className="text-base font-semibold text-foreground">
                     {formatLoanTypes(user.preferred_loan_types)}
                   </p>
                 </div>
@@ -249,11 +250,11 @@ export function ProfileView({ user }: ProfileViewProps) {
       </div>
 
       {/* Information Card */}
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">
+      <div className="mt-6 bg-primary/5 border border-primary/20 rounded-lg p-4">
+        <h3 className="text-sm font-semibold text-foreground mb-2">
           💡 Why update your profile?
         </h3>
-        <ul className="text-sm text-blue-800 space-y-1 list-disc list-inside">
+        <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
           <li>Get more accurate loan matches based on your current situation</li>
           <li>Your income and credit score help us find the best rates</li>
           <li>Preferred loan types ensure you see relevant products</li>
