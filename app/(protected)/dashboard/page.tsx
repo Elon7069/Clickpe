@@ -12,9 +12,6 @@ export const metadata = {
   description: 'View your personalized loan recommendations',
 };
 
-// Revalidate every 5 minutes
-export const revalidate = 300;
-
 async function DashboardContent() {
   // Get current user
   const user = await getCurrentUser();
@@ -69,8 +66,8 @@ async function DashboardContent() {
   return (
     <>
       {/* Hero Section */}
-      <div className="space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight mb-2">
           Welcome back, {displayName}!
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -78,19 +75,19 @@ async function DashboardContent() {
         </p>
       </div>
 
-      {/* Best Match Card */}
-      <div className="space-y-4 sm:space-y-6">
-        <h2 className="text-lg sm:text-xl font-semibold">Best Match</h2>
+      {/* Best Match Card - Full Width */}
+      <div className="mb-8">
+        <h2 className="text-xl font-semibold mb-6">Best Match</h2>
         <ProductCard product={bestMatch} isBestMatch source="dashboard" />
       </div>
 
-      {/* Other Recommendations */}
+      {/* Other Recommendations - 3 Column Grid */}
       {otherProducts.length > 0 && (
-        <div className="space-y-6 sm:space-y-8">
-          <h2 className="text-lg sm:text-xl font-semibold">
+        <div className="space-y-6">
+          <h2 className="text-xl font-semibold">
             More Recommendations
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {otherProducts.map((product) => (
               <ProductCard key={product.id} product={product} source="dashboard" />
             ))}
@@ -105,21 +102,21 @@ function DashboardSkeleton() {
   return (
     <>
       {/* Hero Skeleton */}
-      <div className="space-y-2">
-        <div className="h-9 bg-muted rounded w-3/4 max-w-md animate-pulse" />
+      <div className="mb-8">
+        <div className="h-9 bg-muted rounded w-3/4 max-w-md mb-2 animate-pulse" />
         <div className="h-4 bg-muted rounded w-1/2 max-w-sm animate-pulse" />
       </div>
 
       {/* Best Match Skeleton */}
-      <div className="space-y-6">
-        <div className="h-7 bg-muted rounded w-32 animate-pulse" />
+      <div className="mb-8">
+        <div className="h-7 bg-muted rounded w-32 mb-6 animate-pulse" />
         <ProductCardSkeleton isBestMatch />
       </div>
 
       {/* Other Products Skeleton */}
-      <div className="space-y-8">
+      <div className="space-y-6">
         <div className="h-7 bg-muted rounded w-48 animate-pulse" />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[...Array(3)].map((_, i) => (
             <ProductCardSkeleton key={i} />
           ))}
@@ -131,11 +128,9 @@ function DashboardSkeleton() {
 
 export default function DashboardPage() {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div className="max-w-7xl mx-auto px-6 py-8">
       <Suspense fallback={<DashboardSkeleton />}>
-        <div className="space-y-6 sm:space-y-10">
-          <DashboardContent />
-        </div>
+        <DashboardContent />
       </Suspense>
     </div>
   );

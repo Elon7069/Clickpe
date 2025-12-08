@@ -83,8 +83,8 @@ export function ProductsClient({ products }: ProductsClientProps) {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8">
-      {/* Filter Bar - Shows on all screen sizes */}
+    <div>
+      {/* Filter Bar */}
       <FilterBar
         filters={filters}
         onFilterChange={handleFilterChange}
@@ -93,19 +93,19 @@ export function ProductsClient({ products }: ProductsClientProps) {
 
       {filteredProducts.length === 0 ? (
         // No results after filtering
-        <div className="text-center py-16 bg-white rounded-xl border shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
+        <div className="text-center py-12 bg-card rounded-lg border">
           <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
             <Sparkles className="h-8 w-8 text-muted-foreground" />
           </div>
           <h3 className="text-lg font-semibold mb-2">
             No products found
           </h3>
-          <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
+          <p className="text-sm text-muted-foreground max-w-md mx-auto">
             Try adjusting your filters to see more loan products.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredProducts.map((product) => (
             <ProductCard key={product.id} product={product} source="all_products" />
           ))}

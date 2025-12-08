@@ -1,8 +1,10 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/data/user';
 import { ProfileView } from '@/components/profile/ProfileView';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import ProfileLoading from './loading';
 
 export const metadata = {
   title: 'Profile | ClickPe',
@@ -12,13 +14,17 @@ export const metadata = {
 // Revalidate every minute since profile changes should be reflected quickly
 export const revalidate = 60;
 
-export default async function ProfilePage() {
+async function ProfileContent() {
   const user = await getCurrentUser();
 
   if (!user) {
     redirect('/login');
   }
 
+  return <ProfileView user={user} />;
+}
+
+export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-background py-6 sm:py-8">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -31,7 +37,9 @@ export default async function ProfilePage() {
           <span className="text-sm font-medium">Back to Dashboard</span>
         </Link>
 
-        <ProfileView user={user} />
+        <Suspense fallback={<ProfileLoading />}>
+          <ProfileContent />
+        </Suspense>
       </div>
     </div>
   );

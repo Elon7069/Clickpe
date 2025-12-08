@@ -1,13 +1,15 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, memo, useMemo, useCallback, lazy, Suspense } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MessageCircle, Trophy, TrendingUp, Percent, Wallet, Award, Clock } from 'lucide-react';
+import { MessageCircle, Trophy, TrendingUp, Percent, Wallet, Award, Clock } from '@/lib/icons';
 import { generateProductBadges, formatAPR, formatTenure, getLoanTypeLabel } from '@/lib/badge-generator';
-import { ProductChatSheet } from '@/components/chat/ProductChatSheet';
 import type { ProductWithMatch } from '@/types/database.types';
+
+// Lazy load the chat component to reduce initial bundle size
+const ProductChatSheet = lazy(() => import('@/components/chat/ProductChatSheet').then(module => ({ default: module.ProductChatSheet })));
 
 interface ProductCardProps {
   product: ProductWithMatch;
@@ -15,7 +17,7 @@ interface ProductCardProps {
   source: 'dashboard' | 'all_products' | 'search';
 }
 
-export function ProductCard({ product, isBestMatch = false, source }: ProductCardProps) {
+export const ProductCard = memo(function ProductCard({ product, isBestMatch = false, source }: ProductCardProps) {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [viewStartTime] = useState<number>(() => Date.now());
   const hasTrackedRef = useRef(false);
@@ -30,19 +32,7 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
     return 'desktop';
   };
 
-  useEffect(() => {
-    if (!hasTrackedRef.current) {
-      trackView(0);
-      hasTrackedRef.current = true;
-    }
-
-    return () => {
-      const duration = Math.floor((Date.now() - viewStartTime) / 1000);
-      trackView(duration);
-    };
-  }, [product.id, viewStartTime, source]);
-
-  const trackView = async (duration: number) => {
+  const trackView = useCallback(async (duration: number) => {
     try {
       await fetch('/api/tracking/view', {
         method: 'POST',
@@ -57,24 +47,39 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
     } catch (error) {
       console.error('Failed to track view:', error);
     }
-  };
+  }, [product.id, source]);
 
-  const formatCurrency = (amount: number): string => {
-    return new Intl.NumberFormat('en-IN', {
+  useEffect(() => {
+    const startTime = Date.now();
+    
+    return () => {
+      const duration = Math.floor((Date.now() - startTime) / 1000);
+      // Only track if viewed for more than 2 seconds to avoid noise
+      if (duration > 2 && !hasTrackedRef.current) {
+        trackView(duration);
+        hasTrackedRef.current = true;
+      }
+    };
+  }, [product.id, source, trackView]);
+
+  // Memoize expensive currency formatter
+  const formatCurrency = useMemo(() => {
+    const formatter = new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency: 'INR',
       maximumFractionDigits: 0,
-    }).format(amount);
-  };
+    });
+    return (amount: number) => formatter.format(amount);
+  }, []);
 
   // Best Match card - Premium styling
   if (isBestMatch) {
     return (
       <>
-        <Card className="border-2 border-accent bg-gradient-to-br from-accent/5 to-white rounded-lg p-4 sm:p-6 lg:p-10 shadow-[0_4px_12px_rgba(245,158,11,0.15)] hover:shadow-[0_8px_24px_rgba(245,158,11,0.25)] hover:-translate-y-1 transition-all duration-200 animate-fadeIn">
-          <div className="space-y-4 sm:space-y-6 lg:space-y-8">
+        <Card className="border-2 border-accent bg-gradient-to-br from-accent/5 to-white rounded-lg p-10 shadow-[0_4px_12px_rgba(245,158,11,0.15)] hover:shadow-[0_8px_24px_rgba(245,158,11,0.25)] hover:-translate-y-1 transition-all duration-200 animate-fadeIn">
+          <div className="space-y-8">
             {/* Premium Header */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <Badge className="bg-accent text-accent-foreground px-3 py-1 shadow-sm">
                 <Trophy className="h-3.5 w-3.5 mr-1.5" />
                 Best Match
@@ -92,12 +97,12 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
 
             {/* Title Section */}
             <div className="space-y-2">
-              <h3 className="text-xl sm:text-2xl font-bold tracking-tight">{product.name}</h3>
+              <h3 className="text-2xl font-bold tracking-tight">{product.name}</h3>
               <p className="text-sm text-muted-foreground">{product.bank}</p>
             </div>
 
             {/* Premium Stats Grid */}
-            <div className="grid grid-cols-2 gap-4 sm:gap-6">
+            <div className="grid grid-cols-2 gap-6">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-lg bg-white shadow-sm">
                   <Percent size={20} className="text-primary" />
@@ -154,7 +159,7 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
 
             {/* Match Reasons */}
             {product.match_reasons && product.match_reasons.length > 0 && (
-              <div className="p-3 sm:p-4 bg-white rounded-lg border space-y-2">
+              <div className="p-4 bg-white rounded-lg border space-y-2">
                 <p className="text-sm font-semibold">Why this matches you:</p>
                 <ul className="space-y-1.5">
                   {product.match_reasons.slice(0, 3).map((reason, index) => (
@@ -179,11 +184,15 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
           </div>
         </Card>
 
-        <ProductChatSheet
-          product={product}
-          isOpen={isChatOpen}
-          onClose={() => setIsChatOpen(false)}
-        />
+        {isChatOpen && (
+          <Suspense fallback={<div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"><div className="bg-white p-4 rounded-lg">Loading chat...</div></div>}>
+            <ProductChatSheet
+              product={product}
+              isOpen={isChatOpen}
+              onClose={() => setIsChatOpen(false)}
+            />
+          </Suspense>
+        )}
       </>
     );
   }
@@ -191,10 +200,10 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
   // Regular card - Premium clean design
   return (
     <>
-      <Card className="p-4 sm:p-6 lg:p-8 bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:border-primary/20 hover:-translate-y-1 transition-all duration-200 rounded-xl animate-fadeIn">
-        <div className="space-y-4 sm:space-y-6">
+      <Card className="p-8 bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:border-primary/20 hover:-translate-y-1 transition-all duration-200 rounded-xl animate-fadeIn">
+        <div className="space-y-6">
           {/* Header */}
-          <div className="space-y-3 sm:space-y-4">
+          <div className="space-y-4">
             <div className="flex items-start justify-between gap-2">
               <Badge variant="outline" className="text-xs px-2 py-0.5">
                 {getLoanTypeLabel(product.type)}
@@ -207,7 +216,7 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
             </div>
             
             <div>
-              <h3 className="text-base sm:text-lg font-semibold leading-tight tracking-tight">{product.name}</h3>
+              <h3 className="text-lg font-semibold leading-tight tracking-tight">{product.name}</h3>
               <p className="text-sm text-muted-foreground mt-1">{product.bank}</p>
             </div>
           </div>
@@ -271,11 +280,24 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
         </div>
       </Card>
 
-      <ProductChatSheet
-        product={product}
-        isOpen={isChatOpen}
-        onClose={() => setIsChatOpen(false)}
-      />
+      {isChatOpen && (
+        <Suspense fallback={<div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"><div className="bg-white p-4 rounded-lg">Loading chat...</div></div>}>
+          <ProductChatSheet
+            product={product}
+            isOpen={isChatOpen}
+            onClose={() => setIsChatOpen(false)}
+          />
+        </Suspense>
+      )}
     </>
   );
-}
+}, (prevProps, nextProps) => {
+  // Custom comparison - only re-render if product actually changed
+  return (
+    prevProps.product.id === nextProps.product.id &&
+    prevProps.isBestMatch === nextProps.isBestMatch &&
+    prevProps.source === nextProps.source
+  );
+});
+
+ProductCard.displayName = 'ProductCard';

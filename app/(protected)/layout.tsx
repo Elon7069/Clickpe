@@ -18,14 +18,14 @@ export default async function ProtectedLayout({
     redirect('/login');
   }
 
-  // Fetch minimal user data for header only - select only what Header needs
+  // Fetch user data from our users table with explicit type
   const { data: userData } = await supabase
     .from('users')
-    .select('id, email, display_name')
+    .select('*')
     .eq('id', authUser.id)
-    .single() as { data: Pick<User, 'id' | 'email' | 'display_name'> | null };
+    .single() as { data: User | null };
 
-  const user = userData;
+  const user: User | null = userData;
 
   return (
     <div className="min-h-screen flex flex-col">

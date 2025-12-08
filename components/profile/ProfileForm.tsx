@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
+import { Loader2 } from 'lucide-react';
 import type { User } from '@/types/database.types';
 
 interface ProfileFormProps {
@@ -98,18 +99,21 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6" aria-label={isOnboarding ? "Complete your profile" : "Edit profile"}>
       {/* Display Name */}
       <div>
         <Label htmlFor="display_name">
-          Full Name {isOnboarding && <span className="text-red-500">*</span>}
+          Full Name {isOnboarding && <span className="text-destructive" aria-label="required">*</span>}
         </Label>
         <Input
           id="display_name"
+          name="display_name"
           value={formData.display_name}
           onChange={(e) => setFormData({ ...formData, display_name: e.target.value })}
           placeholder="Enter your full name"
           required={isOnboarding}
+          disabled={loading}
+          aria-required={isOnboarding}
           className="mt-1 h-11 w-full"
         />
       </div>
@@ -119,15 +123,18 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
         <Label htmlFor="phone">Phone Number</Label>
         <Input
           id="phone"
+          name="phone"
           type="tel"
           value={formData.phone}
           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
           placeholder="10-digit mobile number"
           pattern="[6-9][0-9]{9}"
           maxLength={10}
+          disabled={loading}
           className="mt-1 h-11 w-full"
+          aria-describedby="phone-help"
         />
-        <p className="text-sm text-muted-foreground mt-1">
+        <p id="phone-help" className="text-sm text-muted-foreground mt-1">
           Enter a 10-digit mobile number starting with 6-9
         </p>
       </div>
@@ -135,19 +142,23 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
       {/* Annual Income */}
       <div>
         <Label htmlFor="annual_income">
-          Annual Income (₹) {isOnboarding && <span className="text-red-500">*</span>}
+          Annual Income (₹) {isOnboarding && <span className="text-destructive" aria-label="required">*</span>}
         </Label>
         <Input
           id="annual_income"
+          name="annual_income"
           type="number"
           value={formData.annual_income}
           onChange={(e) => setFormData({ ...formData, annual_income: e.target.value })}
           placeholder="Enter your annual income"
           required={isOnboarding}
+          disabled={loading}
+          aria-required={isOnboarding}
           min="0"
           className="mt-1 h-11 w-full focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          aria-describedby="income-help"
         />
-        <p className="text-sm text-muted-foreground mt-1">
+        <p id="income-help" className="text-sm text-muted-foreground mt-1">
           This helps us match you with eligible loan products
         </p>
       </div>
@@ -155,20 +166,24 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
       {/* Credit Score */}
       <div>
         <Label htmlFor="credit_score">
-          Credit Score {isOnboarding && <span className="text-red-500">*</span>}
+          Credit Score {isOnboarding && <span className="text-destructive" aria-label="required">*</span>}
         </Label>
         <Input
           id="credit_score"
+          name="credit_score"
           type="number"
           value={formData.credit_score}
           onChange={(e) => setFormData({ ...formData, credit_score: e.target.value })}
           placeholder="Enter your credit score (300-900)"
           required={isOnboarding}
+          disabled={loading}
+          aria-required={isOnboarding}
           min="300"
           max="900"
           className="mt-1 h-11 w-full focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          aria-describedby="credit-help"
         />
-        <p className="text-sm text-muted-foreground mt-1">
+        <p id="credit-help" className="text-sm text-muted-foreground mt-1">
           Don&apos;t know your score? You can update it later
         </p>
       </div>
@@ -176,13 +191,18 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
       {/* Employment Type */}
       <div>
         <Label htmlFor="employment_type">
-          Employment Type {isOnboarding && <span className="text-red-500">*</span>}
+          Employment Type {isOnboarding && <span className="text-destructive" aria-label="required">*</span>}
         </Label>
         <Select
           value={formData.employment_type}
           onValueChange={(value) => setFormData({ ...formData, employment_type: value })}
+          disabled={loading}
         >
-          <SelectTrigger className="mt-1 h-11 w-full">
+          <SelectTrigger 
+            id="employment_type"
+            className="mt-1 h-11 w-full focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            aria-label="Select employment type"
+          >
             <SelectValue placeholder="Select employment type" />
           </SelectTrigger>
           <SelectContent>
@@ -196,34 +216,45 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
       </div>
 
       {/* Preferred Loan Types */}
-      <div>
-        <Label className="mb-3 block">Preferred Loan Types</Label>
+      <fieldset disabled={loading}>
+        <legend className="text-sm font-medium mb-3 block">Preferred Loan Types</legend>
         <div className="space-y-3">
           {LOAN_TYPES.map((type) => (
-            <div key={type.value} className="flex items-center space-x-2 min-h-[44px]">
+            <div key={type.value} className="flex items-center space-x-3 min-h-[44px] py-1">
               <Checkbox
                 id={type.value}
                 checked={formData.preferred_loan_types.includes(type.value)}
                 onCheckedChange={() => toggleLoanType(type.value)}
-                className="h-5 w-5"
+                disabled={loading}
+                className="h-5 w-5 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                aria-labelledby={`label-${type.value}`}
               />
-              <label
+              <Label
+                id={`label-${type.value}`}
                 htmlFor={type.value}
-                className="text-sm cursor-pointer leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                className="text-sm text-foreground cursor-pointer leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
               >
                 {type.label}
-              </label>
+              </Label>
             </div>
           ))}
         </div>
-      </div>
+      </fieldset>
 
       <Button 
         type="submit" 
         className="w-full bg-primary hover:opacity-90 text-primary-foreground transition-opacity focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 h-11" 
         disabled={loading}
+        aria-busy={loading}
       >
-        {loading ? 'Saving...' : isOnboarding ? 'Continue to Dashboard' : 'Save Changes'}
+        {loading ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Saving...
+          </>
+        ) : (
+          isOnboarding ? 'Continue to Dashboard' : 'Save Changes'
+        )}
       </Button>
     </form>
   );

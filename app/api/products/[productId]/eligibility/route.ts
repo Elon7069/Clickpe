@@ -1,32 +1,45 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import type { EligibilityCheck } from '@/types/database.types';
 
 export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ productId: string }> }
+  req: NextRequest,
+  { params }: { params: { productId: string } }
 ) {
   try {
     const supabase = await createClient();
-    
+
     // Verify authentication
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     
     if (authError || !user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
     }
 
-    // Await params (Next.js 15 requirement)
-    const { productId } = await params;
+    const { productId } = params;
 
-    // Fetch product details - select only needed columns
+    if (!productId) {
+      return NextResponse.json(
+        { error: 'Product ID is required' },
+        { status: 400 }
+      );
+    }
+
+    // Fetch product details
     const { data: product, error: productError } = await supabase
       .from('products')
-      .select('id, min_income, min_credit_score, type')
+      .select('*')
       .eq('id', productId)
       .single();
 
     if (productError || !product) {
-      return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Product not found' },
+        { status: 404 }
+      );
     }
 
     // Fetch user profile
@@ -36,74 +49,95 @@ export async function GET(
       .eq('id', user.id)
       .single();
 
-    if (profileError) {
+    if (profileError || !userProfile) {
       console.error('Error fetching user profile:', profileError);
-      return NextResponse.json(
-        { error: 'Failed to fetch user profile' },
-        { status: 500 }
-      );
-    }
-
-    // Check if profile is complete
-    if (!userProfile || !userProfile.annual_income || !userProfile.credit_score) {
+      // Return basic response if profile fetch fails
       return NextResponse.json({
         isEligible: false,
         profileComplete: false,
         matchesPreference: false,
         requiredIncome: product.min_income,
         requiredCreditScore: product.min_credit_score,
-        message: 'Complete your profile to check eligibility',
-        reasons: ['Profile information incomplete. Please update your income and credit score.'],
-      });
+        reasons: ['Complete your profile to check eligibility'],
+        message: 'Please complete your profile to get personalized eligibility insights.',
+      } as EligibilityCheck);
     }
 
-    // Check eligibility
+    // Check if profile is complete
+    const profileComplete = !!(
+      userProfile.annual_income && 
+      userProfile.credit_score && 
+      userProfile.employment_type
+    );
+
+    if (!profileComplete) {
+      return NextResponse.json({
+        isEligible: false,
+        profileComplete: false,
+        matchesPreference: false,
+        requiredIncome: product.min_income,
+        requiredCreditScore: product.min_credit_score,
+        reasons: ['Complete your profile to check eligibility'],
+        message: 'Please complete your profile to get personalized eligibility insights.',
+      } as EligibilityCheck);
+    }
+
+    // Check eligibility criteria
     const reasons: string[] = [];
     let isEligible = true;
 
+    // Convert annual income to monthly income for comparison
+    const monthlyIncome = userProfile.annual_income ? userProfile.annual_income / 12 : 0;
+
     // Income check
-    if (userProfile.annual_income < product.min_income) {
+    if (monthlyIncome < product.min_income) {
       isEligible = false;
-      const shortfall = product.min_income - userProfile.annual_income;
-      reasons.push(
-        `Minimum income requirement not met (need ₹${shortfall.toLocaleString('en-IN')} more annually)`
-      );
+      reasons.push(`Minimum monthly income required: ₹${product.min_income.toLocaleString('en-IN')} (Your monthly: ₹${Math.round(monthlyIncome).toLocaleString('en-IN')})`);
     }
 
     // Credit score check
-    if (userProfile.credit_score < product.min_credit_score) {
+    if (userProfile.credit_score && userProfile.credit_score < product.min_credit_score) {
       isEligible = false;
-      const shortfall = product.min_credit_score - userProfile.credit_score;
-      reasons.push(
-        `Credit score below requirement (need ${shortfall} more points)`
-      );
+      reasons.push(`Minimum credit score required: ${product.min_credit_score}`);
     }
 
-    // Loan type preference (informational only, doesn't affect eligibility)
-    const matchesPreference = userProfile.preferred_loan_types?.includes(product.type) || false;
+    // Employment type check (if product has specific requirements)
+    // Note: This would need to be implemented based on your business logic
+    // For now, we'll assume all employment types are acceptable
 
-    return NextResponse.json({
+    // Check if loan type matches user preferences
+    const matchesPreference = !userProfile.preferred_loan_types || 
+      userProfile.preferred_loan_types.length === 0 ||
+      userProfile.preferred_loan_types.includes(product.type);
+
+    // Build success message
+    let message = '';
+    if (isEligible) {
+      message = 'Great! You appear to meet the eligibility criteria for this loan.';
+    } else {
+      message = 'You may face challenges with eligibility based on current requirements.';
+    }
+
+    const eligibilityResult: EligibilityCheck = {
       isEligible,
       profileComplete: true,
       matchesPreference,
-      userIncome: userProfile.annual_income,
+      userIncome: Math.round(monthlyIncome),
       userCreditScore: userProfile.credit_score,
       requiredIncome: product.min_income,
       requiredCreditScore: product.min_credit_score,
-      reasons: isEligible 
-        ? ['All eligibility criteria met!'] 
-        : reasons,
-      message: isEligible
-        ? 'You meet the eligibility requirements for this loan!'
-        : 'You may face challenges with eligibility for this loan.',
-    });
+      reasons: isEligible ? [] : reasons,
+      message,
+    };
+
+    return NextResponse.json(eligibilityResult);
 
   } catch (error) {
     console.error('Eligibility check error:', error);
+
     return NextResponse.json(
-      { error: 'Failed to check eligibility' },
+      { error: 'Failed to check eligibility. Please try again.' },
       { status: 500 }
     );
   }
 }
-

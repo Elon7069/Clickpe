@@ -34,9 +34,7 @@ export const UserSchema = z.object({
   deleted_at: z.string().nullable(),
 });
 
-export const UserInsertSchema = UserSchema.omit({ created_at: true, updated_at: true });
-
-export const UserUpdateSchema = UserSchema.omit({ id: true, created_at: true }).partial();
+// UserInsertSchema and UserUpdateSchema removed - not used in the application
 
 export const UserProfileUpdateSchema = z.object({
   display_name: z.string().min(1).optional(),
@@ -73,24 +71,9 @@ export const ProductSchema = z.object({
   created_at: z.string().optional(),
 });
 
-export const ProductInsertSchema = ProductSchema.omit({ id: true, created_at: true });
+// ProductInsertSchema and ProductUpdateSchema removed - not used in the application
 
-export const ProductUpdateSchema = ProductSchema.omit({ id: true, created_at: true }).partial();
-
-// ============================================
-// User Product Match Schema
-// ============================================
-
-export const UserProductMatchSchema = z.object({
-  id: z.string().uuid(),
-  user_id: z.string().uuid(),
-  product_id: z.string().uuid(),
-  match_score: z.number().min(0).max(100),
-  match_reasons: z.array(z.string()),
-  is_eligible: z.boolean(),
-  calculated_at: z.string(),
-  created_at: z.string(),
-});
+// UserProductMatchSchema removed - not used in the application
 
 // ============================================
 // AI Chat Message Schema
@@ -106,56 +89,11 @@ export const AIChatMessageSchema = z.object({
   created_at: z.string(),
 });
 
-export const AIChatMessageInsertSchema = AIChatMessageSchema.omit({ id: true, created_at: true });
+// AIChatMessageInsertSchema removed - not used in the application
 
-// ============================================
-// User Product View Schema
-// ============================================
+// UserProductViewSchema and UserProductViewInsertSchema removed - not used in the application
 
-export const UserProductViewSchema = z.object({
-  id: z.string().uuid(),
-  user_id: z.string().uuid(),
-  product_id: z.string().uuid(),
-  view_duration_seconds: z.number().int().min(0).nullable(),
-  source: ViewSourceEnum.nullable(),
-  device_type: DeviceTypeEnum.nullable(),
-  created_at: z.string(),
-});
-
-export const UserProductViewInsertSchema = UserProductViewSchema.omit({ id: true, created_at: true });
-
-// ============================================
-// User Preferences Schema
-// ============================================
-
-export const UserPreferencesSchema = z.object({
-  id: z.string().uuid(),
-  user_id: z.string().uuid(),
-  preferred_banks: z.array(z.string()).nullable(),
-  max_apr_willing: z.number().min(0).max(100).nullable(),
-  min_tenure_months: z.number().int().min(1).nullable(),
-  max_tenure_months: z.number().int().min(1).nullable(),
-  loan_purpose: z.string().nullable(),
-  preferred_disbursal_speed: DisbursalSpeedEnum.nullable(),
-  notifications_enabled: z.boolean(),
-  email_notifications: z.boolean(),
-  sms_notifications: z.boolean(),
-  created_at: z.string(),
-  updated_at: z.string(),
-});
-
-export const UserPreferencesInsertSchema = UserPreferencesSchema.omit({ 
-  id: true, 
-  created_at: true, 
-  updated_at: true 
-});
-
-export const UserPreferencesUpdateSchema = UserPreferencesSchema.omit({ 
-  id: true, 
-  user_id: true,
-  created_at: true, 
-  updated_at: true 
-}).partial();
+// UserPreferencesSchema, UserPreferencesInsertSchema, and UserPreferencesUpdateSchema removed - not used in the application
 
 // ============================================
 // API Request/Response Schemas
@@ -173,21 +111,9 @@ export const ChatRequestSchema = z.object({
   ).default([]),
 });
 
-export const ChatResponseSchema = z.object({
-  message: z.string(),
-  sessionId: z.string().uuid(),
-  error: z.string().optional(),
-});
+// ChatResponseSchema removed - not used in the application
 
-export const ProductFilterSchema = z.object({
-  bankSearch: z.string().optional(),
-  aprRange: z.tuple([z.number(), z.number()]).optional(),
-  minIncomeRange: z.tuple([z.number(), z.number()]).optional(),
-  creditScoreRange: z.tuple([z.number(), z.number()]).optional(),
-  selectedTypes: z.array(LoanTypeEnum).optional(),
-  disbursalSpeed: DisbursalSpeedEnum.optional(),
-  docsLevel: DocsLevelEnum.optional(),
-});
+// ProductFilterSchema removed - not used in the application (client-side state management)
 
 export const TrackViewSchema = z.object({
   productId: z.string().uuid(),
@@ -200,6 +126,10 @@ export const TrackViewSchema = z.object({
 // Type Exports
 // ============================================
 
+// ============================================
+// Type Exports (Only for used schemas)
+// ============================================
+
 export type EmploymentType = z.infer<typeof EmploymentTypeEnum>;
 export type LoanType = z.infer<typeof LoanTypeEnum>;
 export type DisbursalSpeed = z.infer<typeof DisbursalSpeedEnum>;
@@ -209,27 +139,12 @@ export type ViewSource = z.infer<typeof ViewSourceEnum>;
 export type DeviceType = z.infer<typeof DeviceTypeEnum>;
 
 export type UserType = z.infer<typeof UserSchema>;
-export type UserInsert = z.infer<typeof UserInsertSchema>;
-export type UserUpdate = z.infer<typeof UserUpdateSchema>;
 export type UserProfileUpdate = z.infer<typeof UserProfileUpdateSchema>;
 
 export type ProductType = z.infer<typeof ProductSchema>;
-export type ProductInsert = z.infer<typeof ProductInsertSchema>;
-export type ProductUpdate = z.infer<typeof ProductUpdateSchema>;
 
-export type UserProductMatchType = z.infer<typeof UserProductMatchSchema>;
 export type AIChatMessageType = z.infer<typeof AIChatMessageSchema>;
-export type AIChatMessageInsert = z.infer<typeof AIChatMessageInsertSchema>;
-
-export type UserProductViewType = z.infer<typeof UserProductViewSchema>;
-export type UserProductViewInsert = z.infer<typeof UserProductViewInsertSchema>;
-
-export type UserPreferencesType = z.infer<typeof UserPreferencesSchema>;
-export type UserPreferencesInsert = z.infer<typeof UserPreferencesInsertSchema>;
-export type UserPreferencesUpdate = z.infer<typeof UserPreferencesUpdateSchema>;
 
 export type ChatRequest = z.infer<typeof ChatRequestSchema>;
-export type ChatResponse = z.infer<typeof ChatResponseSchema>;
-export type ProductFilter = z.infer<typeof ProductFilterSchema>;
 export type TrackView = z.infer<typeof TrackViewSchema>;
 

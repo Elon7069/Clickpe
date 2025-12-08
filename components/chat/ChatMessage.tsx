@@ -29,28 +29,28 @@ export function ChatMessage({ role, content, timestamp }: ChatMessageProps) {
 
   return (
     <div
-      className={`flex gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
+      className={`flex gap-2 sm:gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
     >
       {/* Avatar */}
-      <Avatar className="h-8 w-8 flex-shrink-0">
+      <Avatar className="h-6 w-6 sm:h-8 sm:w-8 flex-shrink-0 mt-0.5">
         <AvatarFallback className={isUser ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}>
-          {isUser ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
+          {isUser ? <User className="h-3 w-3 sm:h-4 sm:w-4" /> : <Bot className="h-3 w-3 sm:h-4 sm:w-4" />}
         </AvatarFallback>
       </Avatar>
 
       {/* Message Bubble */}
       <div
-        className={`max-w-[80%] rounded-lg p-3 ${
+        className={`max-w-[85%] sm:max-w-[80%] rounded-lg p-2 sm:p-3 ${
           isUser
             ? 'bg-primary text-white ml-auto'
             : 'bg-muted border rounded-lg shadow-sm'
         }`}
       >
-        <p className="text-sm leading-relaxed whitespace-pre-wrap">
+        <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">
           {formatContent(content)}
         </p>
         <p
-          className={`text-[10px] mt-1 ${
+          className={`text-[9px] sm:text-[10px] mt-1 ${
             isUser ? 'text-white/70' : 'text-muted-foreground'
           }`}
         >
