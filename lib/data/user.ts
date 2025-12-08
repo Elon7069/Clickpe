@@ -14,10 +14,10 @@ export async function getCurrentUser(): Promise<User | null> {
     return null;
   }
 
-  // Fetch full user profile from users table
+  // Fetch full user profile from users table - select only needed columns
   const { data: user, error } = await supabase
     .from('users')
-    .select('*')
+    .select('id, email, display_name, annual_income, credit_score, employment_type, last_login_at, created_at, updated_at')
     .eq('id', authUser.id)
     .single();
 
@@ -26,11 +26,13 @@ export async function getCurrentUser(): Promise<User | null> {
     return null;
   }
 
-  // Update last login timestamp
-  await supabase
+  // Update last login timestamp asynchronously (don't wait)
+  supabase
     .from('users')
     .update({ last_login_at: new Date().toISOString() })
-    .eq('id', authUser.id);
+    .eq('id', authUser.id)
+    .then(() => {})
+    .catch((err) => console.error('Failed to update last_login_at:', err));
 
   return user;
 }

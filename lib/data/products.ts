@@ -10,26 +10,28 @@ export async function getTopProductsForUser(
 ): Promise<ProductWithMatch[]> {
   const supabase = await createClient();
 
-  // First, ensure matches are calculated (call database function)
-  // This will calculate matches if they don't exist or are outdated
-  // @ts-ignore - RPC function exists in database but not in generated types
-  const { error: rpcError } = await supabase.rpc('recalculate_user_matches', {
-    p_user_id: userId,
-  });
-
-  if (rpcError) {
-    console.error('Error calculating matches:', rpcError);
-    // Continue anyway - might have cached matches
-  }
-
-  // Now fetch the top products with match data
+  // Fetch the top products with match data
+  // Only select needed columns from products
   const { data, error } = await supabase
     .from('user_product_matches')
     .select(`
       match_score,
       match_reasons,
       is_eligible,
-      product:products (*)
+      product:products (
+        id,
+        name,
+        bank,
+        type,
+        rate_apr,
+        min_income,
+        min_credit_score,
+        tenure_min_months,
+        tenure_max_months,
+        prepayment_allowed,
+        disbursal_speed,
+        docs_level
+      )
     `)
     .eq('user_id', userId)
     .eq('is_eligible', true)
@@ -69,8 +71,7 @@ export async function getAllProducts(filters?: {
 
   let query = supabase
     .from('products')
-    .select('*')
-    .is('deleted_at', null)
+    .select('id, name, bank, type, rate_apr, min_income, min_credit_score, tenure_min_months, tenure_max_months, prepayment_allowed, disbursal_speed, docs_level')
     .order('rate_apr', { ascending: true });
 
   // Apply filters if provided
@@ -115,7 +116,7 @@ export async function getProductById(productId: string): Promise<Product | null>
 
   const { data, error } = await supabase
     .from('products')
-    .select('*')
+    .select('id, name, bank, type, rate_apr, min_income, min_credit_score, tenure_min_months, tenure_max_months, prepayment_allowed, disbursal_speed, docs_level')
     .eq('id', productId)
     .single();
 

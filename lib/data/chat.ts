@@ -12,7 +12,7 @@ export async function getChatMessages(
 
   const { data, error } = await supabase
     .from('ai_chat_messages')
-    .select('*')
+    .select('id, user_id, product_id, session_id, role, content, created_at')
     .eq('session_id', sessionId)
     .order('created_at', { ascending: true })
     .limit(limit);

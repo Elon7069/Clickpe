@@ -83,8 +83,8 @@ export function ProductsClient({ products }: ProductsClientProps) {
   }
 
   return (
-    <div className="space-y-8">
-      {/* Filter Bar */}
+    <div className="space-y-6 sm:space-y-8">
+      {/* Filter Bar - Shows on all screen sizes */}
       <FilterBar
         filters={filters}
         onFilterChange={handleFilterChange}
@@ -105,7 +105,7 @@ export function ProductsClient({ products }: ProductsClientProps) {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {filteredProducts.map((product) => (
             <ProductCard key={product.id} product={product} source="all_products" />
           ))}

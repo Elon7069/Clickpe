@@ -113,7 +113,7 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
                 onFilterChange(updatedFilters);
               }, 300);
             }}
-            className="pl-10 pr-10 h-10"
+            className="pl-10 pr-10 h-11"
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"
@@ -244,7 +244,7 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
         <Button
           variant="outline"
           onClick={handleClearFilters}
-          className="w-full"
+          className="w-full h-11"
         >
           <X className="h-4 w-4 mr-2" />
           Clear All Filters
@@ -270,7 +270,7 @@ export function FilterSidebar({ filters, onFilterChange, productCount }: FilterS
       <div className="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40">
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger asChild>
-            <Button className="shadow-lg bg-primary hover:opacity-90 text-primary-foreground h-12 transition-opacity">
+            <Button className="shadow-lg bg-primary hover:opacity-90 text-primary-foreground h-11 min-h-[44px] transition-opacity px-6">
               <SlidersHorizontal className="h-4 w-4 mr-2" />
               Filters
               {hasActiveFilters && (

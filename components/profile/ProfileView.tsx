@@ -50,13 +50,13 @@ export function ProfileView({ user }: ProfileViewProps) {
 
   if (isEditing) {
     return (
-      <div className="bg-card rounded-lg shadow-md p-8">
-        <div className="flex items-center justify-between mb-8">
+      <div className="bg-card rounded-lg shadow-md p-4 sm:p-6 lg:p-8">
+        <div className="flex items-center justify-between mb-6 sm:mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-foreground mb-2">
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">
               Edit Profile
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-sm sm:text-base text-muted-foreground">
               Update your information to get better loan recommendations
             </p>
           </div>
@@ -65,14 +65,14 @@ export function ProfileView({ user }: ProfileViewProps) {
             size="icon"
             onClick={() => setIsEditing(false)}
             aria-label="Cancel editing"
-            className="focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="h-11 w-11 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <X className="h-5 w-5" />
           </Button>
         </div>
 
         {/* Profile Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 p-4 bg-muted rounded-lg">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 sm:mb-8 p-4 bg-muted rounded-lg">
           <div className="text-center">
             <p className="text-sm text-muted-foreground mb-1">Email</p>
             <p className="text-sm font-medium text-foreground truncate">
@@ -128,19 +128,19 @@ export function ProfileView({ user }: ProfileViewProps) {
   return (
     <>
       {/* Profile Card */}
-      <div className="bg-card rounded-lg shadow-md p-8">
-        <div className="flex items-center justify-between mb-8">
+      <div className="bg-card rounded-lg shadow-md p-4 sm:p-6 lg:p-8">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 sm:mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-foreground mb-2">
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">
               My Profile
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-sm sm:text-base text-muted-foreground">
               View your profile information and preferences
             </p>
           </div>
           <Button
             onClick={() => setIsEditing(true)}
-            className="bg-primary hover:opacity-90 text-primary-foreground transition-opacity focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="bg-primary hover:opacity-90 text-primary-foreground transition-opacity focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 h-11 w-full sm:w-auto"
           >
             <Edit2 className="mr-2 h-4 w-4" />
             Edit Profile
@@ -148,7 +148,7 @@ export function ProfileView({ user }: ProfileViewProps) {
         </div>
 
         {/* Profile Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 p-4 bg-muted rounded-lg">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 sm:mb-8 p-4 bg-muted rounded-lg">
           <div className="text-center">
             <p className="text-sm text-muted-foreground mb-1">Email</p>
             <p className="text-sm font-medium text-foreground truncate">
@@ -180,10 +180,10 @@ export function ProfileView({ user }: ProfileViewProps) {
         </div>
 
         {/* Profile Information */}
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           <Card>
-            <CardContent className="pt-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <CardContent className="pt-4 sm:pt-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                 {/* Display Name */}
                 <div>
                   <p className="text-sm font-medium text-muted-foreground mb-1">
@@ -235,7 +235,7 @@ export function ProfileView({ user }: ProfileViewProps) {
                 </div>
 
                 {/* Preferred Loan Types */}
-                <div className="md:col-span-2">
+                <div className="sm:col-span-2">
                   <p className="text-sm font-medium text-muted-foreground mb-1">
                     Preferred Loan Types
                   </p>
@@ -250,7 +250,7 @@ export function ProfileView({ user }: ProfileViewProps) {
       </div>
 
       {/* Information Card */}
-      <div className="mt-6 bg-primary/5 border border-primary/20 rounded-lg p-4">
+      <div className="mt-4 sm:mt-6 bg-primary/5 border border-primary/20 rounded-lg p-4">
         <h3 className="text-sm font-semibold text-foreground mb-2">
           💡 Why update your profile?
         </h3>

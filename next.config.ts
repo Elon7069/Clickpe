@@ -11,6 +11,14 @@ const nextConfig: NextConfig = {
   },
   // Enable SWC minification for faster builds
   swcMinify: true,
+  // Optimize production builds
+  compiler: {
+    removeConsole: process.env.NODE_ENV === 'production' ? {
+      exclude: ['error', 'warn'],
+    } : false,
+  },
+  // Enable React strict mode for better performance warnings
+  reactStrictMode: true,
 };
 
 export default nextConfig;

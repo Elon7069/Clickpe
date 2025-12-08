@@ -42,44 +42,61 @@ export function ProductChatSheet({ product, isOpen, onClose }: ProductChatSheetP
 
   // Fetch eligibility when chat opens
   useEffect(() => {
-    if (isOpen) {
-      fetch(`/api/products/${product.id}/eligibility`)
-        .then(res => res.json())
-        .then(data => setEligibility(data))
-        .catch(err => console.error('Failed to fetch eligibility:', err));
-    }
+    if (!isOpen) return;
+    
+    let cancelled = false;
+    
+    const fetchEligibility = async () => {
+      try {
+        const res = await fetch(`/api/products/${product.id}/eligibility`);
+        if (!cancelled && res.ok) {
+          const data = await res.json();
+          setEligibility(data);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          console.error('Failed to fetch eligibility:', err);
+        }
+      }
+    };
+    
+    fetchEligibility();
+    
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen, product.id]);
 
   // Initialize with personalized welcome message
   useEffect(() => {
-    if (isOpen && messages.length === 0 && eligibility) {
-      let welcomeMessage = `Hi! I'm here to answer your questions about **${product.name}** from ${product.bank}.`;
-      
-      if (eligibility.profileComplete) {
-        if (eligibility.isEligible) {
-          welcomeMessage += `\n\n✅ Great news! Based on your profile, you **appear eligible** for this loan. Your income and credit score meet the requirements.`;
-        } else {
-          welcomeMessage += `\n\n⚠️ Based on your current profile, you may face challenges with eligibility:`;
-          eligibility.reasons.forEach((reason) => {
-            welcomeMessage += `\n- ${reason}`;
-          });
-          welcomeMessage += `\n\nBut don't worry! I can explain the requirements and help you understand this loan better.`;
-        }
+    if (!isOpen || messages.length > 0 || !eligibility) return;
+    
+    let welcomeMessage = `Hi! I'm here to answer your questions about **${product.name}** from ${product.bank}.`;
+    
+    if (eligibility.profileComplete) {
+      if (eligibility.isEligible) {
+        welcomeMessage += `\n\n✅ Great news! Based on your profile, you **appear eligible** for this loan. Your income and credit score meet the requirements.`;
       } else {
-        welcomeMessage += `\n\n💡 Complete your profile to get personalized eligibility insights!`;
+        welcomeMessage += `\n\n⚠️ Based on your current profile, you may face challenges with eligibility:`;
+        eligibility.reasons.forEach((reason) => {
+          welcomeMessage += `\n- ${reason}`;
+        });
+        welcomeMessage += `\n\nBut don't worry! I can explain the requirements and help you understand this loan better.`;
       }
-      
-      welcomeMessage += `\n\nAsk me anything about interest rates, eligibility, documentation, repayment terms, or anything else!`;
-      
-      setMessages([
-        {
-          id: 'welcome',
-          role: 'assistant',
-          content: welcomeMessage,
-          timestamp: new Date(),
-        },
-      ]);
+    } else {
+      welcomeMessage += `\n\n💡 Complete your profile to get personalized eligibility insights!`;
     }
+    
+    welcomeMessage += `\n\nAsk me anything about interest rates, eligibility, documentation, repayment terms, or anything else!`;
+    
+    setMessages([
+      {
+        id: 'welcome',
+        role: 'assistant',
+        content: welcomeMessage,
+        timestamp: new Date(),
+      },
+    ]);
   }, [isOpen, messages.length, product.name, product.bank, eligibility]);
 
   // Auto-scroll to bottom on new messages
@@ -94,9 +111,11 @@ export function ProductChatSheet({ product, isOpen, onClose }: ProductChatSheetP
 
   // Focus input when sheet opens
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 100);
-    }
+    if (!isOpen) return;
+    
+    const timer = setTimeout(() => inputRef.current?.focus(), 100);
+    
+    return () => clearTimeout(timer);
   }, [isOpen]);
 
   const handleSendMessage = async () => {

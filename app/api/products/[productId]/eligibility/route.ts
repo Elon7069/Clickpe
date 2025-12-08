@@ -18,10 +18,10 @@ export async function GET(
     // Await params (Next.js 15 requirement)
     const { productId } = await params;
 
-    // Fetch product details
+    // Fetch product details - select only needed columns
     const { data: product, error: productError } = await supabase
       .from('products')
-      .select('*')
+      .select('id, min_income, min_credit_score, type')
       .eq('id', productId)
       .single();
 

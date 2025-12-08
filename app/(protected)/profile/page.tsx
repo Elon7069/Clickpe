@@ -9,6 +9,9 @@ export const metadata = {
   description: 'View and manage your profile information',
 };
 
+// Revalidate every minute since profile changes should be reflected quickly
+export const revalidate = 60;
+
 export default async function ProfilePage() {
   const user = await getCurrentUser();
 
@@ -17,12 +20,12 @@ export default async function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background py-8">
+    <div className="min-h-screen bg-background py-6 sm:py-8">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Back Button */}
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-6 transition-colors"
+          className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-4 sm:mb-6 transition-colors h-11"
         >
           <ArrowLeft className="h-4 w-4" />
           <span className="text-sm font-medium">Back to Dashboard</span>

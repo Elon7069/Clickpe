@@ -98,7 +98,7 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       {/* Display Name */}
       <div>
         <Label htmlFor="display_name">
@@ -110,7 +110,7 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
           onChange={(e) => setFormData({ ...formData, display_name: e.target.value })}
           placeholder="Enter your full name"
           required={isOnboarding}
-          className="mt-1"
+          className="mt-1 h-11 w-full"
         />
       </div>
 
@@ -125,7 +125,7 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
           placeholder="10-digit mobile number"
           pattern="[6-9][0-9]{9}"
           maxLength={10}
-          className="mt-1"
+          className="mt-1 h-11 w-full"
         />
         <p className="text-sm text-muted-foreground mt-1">
           Enter a 10-digit mobile number starting with 6-9
@@ -145,7 +145,7 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
           placeholder="Enter your annual income"
           required={isOnboarding}
           min="0"
-          className="mt-1 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-1 h-11 w-full focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         />
         <p className="text-sm text-muted-foreground mt-1">
           This helps us match you with eligible loan products
@@ -166,7 +166,7 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
           required={isOnboarding}
           min="300"
           max="900"
-          className="mt-1 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-1 h-11 w-full focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         />
         <p className="text-sm text-muted-foreground mt-1">
           Don&apos;t know your score? You can update it later
@@ -182,7 +182,7 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
           value={formData.employment_type}
           onValueChange={(value) => setFormData({ ...formData, employment_type: value })}
         >
-          <SelectTrigger className="mt-1">
+          <SelectTrigger className="mt-1 h-11 w-full">
             <SelectValue placeholder="Select employment type" />
           </SelectTrigger>
           <SelectContent>
@@ -200,11 +200,12 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
         <Label className="mb-3 block">Preferred Loan Types</Label>
         <div className="space-y-3">
           {LOAN_TYPES.map((type) => (
-            <div key={type.value} className="flex items-center space-x-2">
+            <div key={type.value} className="flex items-center space-x-2 min-h-[44px]">
               <Checkbox
                 id={type.value}
                 checked={formData.preferred_loan_types.includes(type.value)}
                 onCheckedChange={() => toggleLoanType(type.value)}
+                className="h-5 w-5"
               />
               <label
                 htmlFor={type.value}
@@ -219,7 +220,7 @@ export function ProfileForm({ user, isOnboarding = false, onSuccess }: ProfileFo
 
       <Button 
         type="submit" 
-        className="w-full bg-primary hover:opacity-90 text-primary-foreground transition-opacity focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" 
+        className="w-full bg-primary hover:opacity-90 text-primary-foreground transition-opacity focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 h-11" 
         disabled={loading}
       >
         {loading ? 'Saving...' : isOnboarding ? 'Continue to Dashboard' : 'Save Changes'}

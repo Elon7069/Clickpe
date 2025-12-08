@@ -65,7 +65,7 @@ export async function middleware(request: NextRequest) {
 
   // Check if user needs to complete profile (for dashboard and products pages)
   if (user && (pathname === '/dashboard' || pathname === '/products' || pathname === '/profile')) {
-    // Fetch user profile to check if onboarding is complete
+    // Fetch user profile to check if onboarding is complete - select only needed fields
     const { data: userData } = await supabase
       .from('users')
       .select('annual_income, credit_score')

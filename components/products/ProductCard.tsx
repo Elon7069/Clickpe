@@ -71,10 +71,10 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
   if (isBestMatch) {
     return (
       <>
-        <Card className="border-2 border-accent bg-gradient-to-br from-accent/5 to-white rounded-lg p-10 shadow-[0_4px_12px_rgba(245,158,11,0.15)] hover:shadow-[0_8px_24px_rgba(245,158,11,0.25)] hover:-translate-y-1 transition-all duration-200 animate-fadeIn">
-          <div className="space-y-8">
+        <Card className="border-2 border-accent bg-gradient-to-br from-accent/5 to-white rounded-lg p-4 sm:p-6 lg:p-10 shadow-[0_4px_12px_rgba(245,158,11,0.15)] hover:shadow-[0_8px_24px_rgba(245,158,11,0.25)] hover:-translate-y-1 transition-all duration-200 animate-fadeIn">
+          <div className="space-y-4 sm:space-y-6 lg:space-y-8">
             {/* Premium Header */}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <Badge className="bg-accent text-accent-foreground px-3 py-1 shadow-sm">
                 <Trophy className="h-3.5 w-3.5 mr-1.5" />
                 Best Match
@@ -92,12 +92,12 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
 
             {/* Title Section */}
             <div className="space-y-2">
-              <h3 className="text-2xl font-bold tracking-tight">{product.name}</h3>
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight">{product.name}</h3>
               <p className="text-sm text-muted-foreground">{product.bank}</p>
             </div>
 
             {/* Premium Stats Grid */}
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid grid-cols-2 gap-4 sm:gap-6">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-lg bg-white shadow-sm">
                   <Percent size={20} className="text-primary" />
@@ -154,7 +154,7 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
 
             {/* Match Reasons */}
             {product.match_reasons && product.match_reasons.length > 0 && (
-              <div className="p-4 bg-white rounded-lg border space-y-2">
+              <div className="p-3 sm:p-4 bg-white rounded-lg border space-y-2">
                 <p className="text-sm font-semibold">Why this matches you:</p>
                 <ul className="space-y-1.5">
                   {product.match_reasons.slice(0, 3).map((reason, index) => (
@@ -191,10 +191,10 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
   // Regular card - Premium clean design
   return (
     <>
-      <Card className="p-8 bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:border-primary/20 hover:-translate-y-1 transition-all duration-200 rounded-xl animate-fadeIn">
-        <div className="space-y-6">
+      <Card className="p-4 sm:p-6 lg:p-8 bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:border-primary/20 hover:-translate-y-1 transition-all duration-200 rounded-xl animate-fadeIn">
+        <div className="space-y-4 sm:space-y-6">
           {/* Header */}
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             <div className="flex items-start justify-between gap-2">
               <Badge variant="outline" className="text-xs px-2 py-0.5">
                 {getLoanTypeLabel(product.type)}
@@ -207,7 +207,7 @@ export function ProductCard({ product, isBestMatch = false, source }: ProductCar
             </div>
             
             <div>
-              <h3 className="text-lg font-semibold leading-tight tracking-tight">{product.name}</h3>
+              <h3 className="text-base sm:text-lg font-semibold leading-tight tracking-tight">{product.name}</h3>
               <p className="text-sm text-muted-foreground mt-1">{product.bank}</p>
             </div>
           </div>

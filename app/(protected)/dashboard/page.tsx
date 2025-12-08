@@ -12,6 +12,9 @@ export const metadata = {
   description: 'View your personalized loan recommendations',
 };
 
+// Revalidate every 5 minutes
+export const revalidate = 300;
+
 async function DashboardContent() {
   // Get current user
   const user = await getCurrentUser();
@@ -67,7 +70,7 @@ async function DashboardContent() {
     <>
       {/* Hero Section */}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
           Welcome back, {displayName}!
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -76,18 +79,18 @@ async function DashboardContent() {
       </div>
 
       {/* Best Match Card */}
-      <div className="space-y-6">
-        <h2 className="text-xl font-semibold">Best Match</h2>
+      <div className="space-y-4 sm:space-y-6">
+        <h2 className="text-lg sm:text-xl font-semibold">Best Match</h2>
         <ProductCard product={bestMatch} isBestMatch source="dashboard" />
       </div>
 
       {/* Other Recommendations */}
       {otherProducts.length > 0 && (
-        <div className="space-y-8">
-          <h2 className="text-xl font-semibold">
+        <div className="space-y-6 sm:space-y-8">
+          <h2 className="text-lg sm:text-xl font-semibold">
             More Recommendations
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
             {otherProducts.map((product) => (
               <ProductCard key={product.id} product={product} source="dashboard" />
             ))}
@@ -128,9 +131,11 @@ function DashboardSkeleton() {
 
 export default function DashboardPage() {
   return (
-    <div className="max-w-7xl mx-auto px-6 py-8 space-y-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
       <Suspense fallback={<DashboardSkeleton />}>
-        <DashboardContent />
+        <div className="space-y-6 sm:space-y-10">
+          <DashboardContent />
+        </div>
       </Suspense>
     </div>
   );
