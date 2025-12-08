@@ -3,9 +3,24 @@ import type { Product, ProductBadge } from '@/types';
 /**
  * Generates dynamic badges for a loan product based on its properties.
  * Returns 3-5 badges with appropriate colors and variants.
+ * @param product - The product to generate badges for
+ * @param userAnnualIncome - The user's annual income (optional)
  */
-export function generateProductBadges(product: Product): ProductBadge[] {
+export function generateProductBadges(product: Product, userAnnualIncome?: number | null): ProductBadge[] {
   const badges: ProductBadge[] = [];
+
+  // Best for Your Budget badge - if user's monthly income is < ₹20,000
+  // and product min_income is suitable (within 1.5x of monthly income)
+  if (userAnnualIncome) {
+    const monthlyIncome = userAnnualIncome / 12;
+    if (monthlyIncome < 20000 && product.min_income <= monthlyIncome * 1.5) {
+      badges.push({
+        label: 'Best for Your Budget',
+        variant: 'default',
+        colorClass: 'bg-green-600 hover:bg-green-700 text-white',
+      });
+    }
+  }
 
   // Low APR badge (gray secondary) - if APR is below 10%
   if (product.rate_apr < 10) {

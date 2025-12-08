@@ -15,14 +15,15 @@ interface ProductCardProps {
   product: ProductWithMatch;
   isBestMatch?: boolean;
   source: 'dashboard' | 'all_products' | 'search';
+  userAnnualIncome?: number | null;
 }
 
-export const ProductCard = memo(function ProductCard({ product, isBestMatch = false, source }: ProductCardProps) {
+export const ProductCard = memo(function ProductCard({ product, isBestMatch = false, source, userAnnualIncome }: ProductCardProps) {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [viewStartTime] = useState<number>(() => Date.now());
   const hasTrackedRef = useRef(false);
   
-  const badges = generateProductBadges(product);
+  const badges = generateProductBadges(product, userAnnualIncome);
 
   const getDeviceType = (): 'mobile' | 'tablet' | 'desktop' => {
     if (typeof window === 'undefined') return 'desktop';
@@ -296,7 +297,8 @@ export const ProductCard = memo(function ProductCard({ product, isBestMatch = fa
   return (
     prevProps.product.id === nextProps.product.id &&
     prevProps.isBestMatch === nextProps.isBestMatch &&
-    prevProps.source === nextProps.source
+    prevProps.source === nextProps.source &&
+    prevProps.userAnnualIncome === nextProps.userAnnualIncome
   );
 });
 

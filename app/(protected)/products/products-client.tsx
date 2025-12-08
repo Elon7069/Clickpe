@@ -9,9 +9,10 @@ import type { Product } from '@/types/database.types';
 
 interface ProductsClientProps {
   products: Product[];
+  userAnnualIncome?: number | null;
 }
 
-export function ProductsClient({ products }: ProductsClientProps) {
+export function ProductsClient({ products, userAnnualIncome }: ProductsClientProps) {
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
 
   const handleFilterChange = useCallback((newFilters: FilterState) => {
@@ -107,7 +108,12 @@ export function ProductsClient({ products }: ProductsClientProps) {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} source="all_products" />
+            <ProductCard 
+              key={product.id} 
+              product={product} 
+              source="all_products"
+              userAnnualIncome={userAnnualIncome}
+            />
           ))}
         </div>
       )}

@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { createClient } from '@/lib/supabase/server';
+import { getCurrentUser } from '@/lib/data/user';
 import { ProductsClient } from './products-client';
 import { ProductCardSkeleton } from '@/components/products/ProductCardSkeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -13,6 +14,9 @@ export const metadata = {
 
 async function ProductsContent() {
   const supabase = await createClient();
+
+  // Fetch current user for income-based badge generation
+  const user = await getCurrentUser();
 
   // Fetch all products
   const { data: products, error } = await supabase
@@ -32,7 +36,7 @@ async function ProductsContent() {
     );
   }
 
-  return <ProductsClient products={products || []} />;
+  return <ProductsClient products={products || []} userAnnualIncome={user?.annual_income} />;
 }
 
 function ProductsSkeleton() {

@@ -195,3 +195,4 @@ coverage/
 # SETUP_COMPLETE.md
 # *_INTEGRATION.md
 # QUICK_SETUP_*.md
+.vercel

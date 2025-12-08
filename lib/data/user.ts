@@ -17,7 +17,7 @@ export async function getCurrentUser(): Promise<User | null> {
   // Fetch full user profile from users table - select only needed columns
   const { data: user, error } = await supabase
     .from('users')
-    .select('id, email, display_name, annual_income, credit_score, employment_type, last_login_at, created_at, updated_at')
+    .select('id, email, display_name, phone, annual_income, credit_score, employment_type, preferred_loan_types, last_login_at, created_at, updated_at')
     .eq('id', authUser.id)
     .single();
 

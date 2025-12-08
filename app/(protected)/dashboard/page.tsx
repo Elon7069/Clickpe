@@ -78,7 +78,12 @@ async function DashboardContent() {
       {/* Best Match Card - Full Width */}
       <div className="mb-8">
         <h2 className="text-xl font-semibold mb-6">Best Match</h2>
-        <ProductCard product={bestMatch} isBestMatch source="dashboard" />
+        <ProductCard 
+          product={bestMatch} 
+          isBestMatch 
+          source="dashboard"
+          userAnnualIncome={user.annual_income}
+        />
       </div>
 
       {/* Other Recommendations - 3 Column Grid */}
@@ -89,7 +94,12 @@ async function DashboardContent() {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {otherProducts.map((product) => (
-              <ProductCard key={product.id} product={product} source="dashboard" />
+              <ProductCard 
+                key={product.id} 
+                product={product} 
+                source="dashboard"
+                userAnnualIncome={user.annual_income}
+              />
             ))}
           </div>
         </div>
