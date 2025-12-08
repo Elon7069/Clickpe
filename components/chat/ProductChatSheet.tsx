@@ -26,9 +26,10 @@ interface ProductChatSheetProps {
   product: Product;
   isOpen: boolean;
   onClose: () => void;
+  userAnnualIncome?: number | null;
 }
 
-export function ProductChatSheet({ product, isOpen, onClose }: ProductChatSheetProps) {
+export function ProductChatSheet({ product, isOpen, onClose, userAnnualIncome }: ProductChatSheetProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -38,7 +39,7 @@ export function ProductChatSheet({ product, isOpen, onClose }: ProductChatSheetP
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const badges = generateProductBadges(product).slice(0, 3);
+  const badges = generateProductBadges(product, userAnnualIncome).slice(0, 3);
 
   // Fetch eligibility when chat opens
   useEffect(() => {

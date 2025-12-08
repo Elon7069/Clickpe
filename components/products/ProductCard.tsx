@@ -20,7 +20,6 @@ interface ProductCardProps {
 
 export const ProductCard = memo(function ProductCard({ product, isBestMatch = false, source, userAnnualIncome }: ProductCardProps) {
   const [isChatOpen, setIsChatOpen] = useState(false);
-  const [viewStartTime] = useState<number>(() => Date.now());
   const hasTrackedRef = useRef(false);
   
   const badges = generateProductBadges(product, userAnnualIncome);
@@ -61,7 +60,7 @@ export const ProductCard = memo(function ProductCard({ product, isBestMatch = fa
         hasTrackedRef.current = true;
       }
     };
-  }, [product.id, source, trackView]);
+  }, [trackView]);
 
   // Memoize expensive currency formatter
   const formatCurrency = useMemo(() => {
@@ -191,6 +190,7 @@ export const ProductCard = memo(function ProductCard({ product, isBestMatch = fa
               product={product}
               isOpen={isChatOpen}
               onClose={() => setIsChatOpen(false)}
+              userAnnualIncome={userAnnualIncome}
             />
           </Suspense>
         )}
@@ -287,6 +287,7 @@ export const ProductCard = memo(function ProductCard({ product, isBestMatch = fa
             product={product}
             isOpen={isChatOpen}
             onClose={() => setIsChatOpen(false)}
+            userAnnualIncome={userAnnualIncome}
           />
         </Suspense>
       )}
