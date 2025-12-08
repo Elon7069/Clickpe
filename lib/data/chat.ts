@@ -44,7 +44,7 @@ export async function saveChatMessage(
       session_id: sessionId,
       role,
       content,
-    })
+    } as any)
     .select()
     .single();
 
@@ -52,7 +52,7 @@ export async function saveChatMessage(
     throw new Error(`Failed to save chat message: ${error.message}`);
   }
 
-  return data;
+  return data as AIChatMessage;
 }
 
 

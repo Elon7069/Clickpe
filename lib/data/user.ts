@@ -27,12 +27,12 @@ export async function getCurrentUser(): Promise<User | null> {
   }
 
   // Update last login timestamp asynchronously (don't wait)
-  supabase
+  (supabase as any)
     .from('users')
     .update({ last_login_at: new Date().toISOString() })
     .eq('id', authUser.id)
     .then(() => {})
-    .catch((err) => console.error('Failed to update last_login_at:', err));
+    .catch((err: any) => console.error('Failed to update last_login_at:', err));
 
   return user;
 }
@@ -46,7 +46,7 @@ export async function updateUserProfile(
 ): Promise<User> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase
+  const { data, error } = await (supabase as any)
     .from('users')
     .update({
       ...updates,

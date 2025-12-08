@@ -162,7 +162,13 @@ Guidelines:
     const aiResponse = typeof aiResponseContent === 'string' 
       ? aiResponseContent 
       : Array.isArray(aiResponseContent) 
-        ? aiResponseContent.map(chunk => typeof chunk === 'string' ? chunk : chunk.text || '').join('')
+        ? aiResponseContent.map(chunk => {
+            if (typeof chunk === 'string') return chunk;
+            // Handle TextChunk type which has a 'text' property
+            if ('text' in chunk && typeof chunk.text === 'string') return chunk.text;
+            // For other chunk types (like ImageURLChunk), return empty string
+            return '';
+          }).join('')
         : String(aiResponseContent);
 
     // Save both user and assistant messages to database

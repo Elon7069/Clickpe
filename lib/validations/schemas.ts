@@ -66,8 +66,8 @@ export const ProductSchema = z.object({
   disbursal_speed: DisbursalSpeedEnum,
   docs_level: DocsLevelEnum,
   summary: z.string().min(10, 'Summary must be at least 10 characters'),
-  faq: z.record(z.unknown()).nullable(),
-  terms: z.record(z.unknown()).nullable(),
+  faq: z.record(z.string(), z.unknown()).nullable(),
+  terms: z.record(z.string(), z.unknown()).nullable(),
   created_at: z.string().optional(),
 });
 

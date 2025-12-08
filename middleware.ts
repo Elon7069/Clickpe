@@ -63,8 +63,10 @@ export async function middleware(request: NextRequest) {
     );
   }
 
-  // Check if user needs to complete profile (for dashboard and products pages)
-  if (user && (pathname === '/dashboard' || pathname === '/products' || pathname === '/profile')) {
+  // Check if user needs to complete profile (for dashboard, products, and profile pages)
+  const requiresProfileCheck = pathname === '/dashboard' || pathname === '/products' || pathname === '/profile';
+  
+  if (user && requiresProfileCheck) {
     // Fetch user profile to check if onboarding is complete - select only needed fields
     const { data: userData } = await supabase
       .from('users')
@@ -74,7 +76,7 @@ export async function middleware(request: NextRequest) {
 
     const profileIncomplete = !userData?.annual_income || !userData?.credit_score;
     
-    if (profileIncomplete && pathname !== '/onboarding') {
+    if (profileIncomplete) {
       const url = request.nextUrl.clone();
       url.pathname = '/onboarding';
       return NextResponse.redirect(url);

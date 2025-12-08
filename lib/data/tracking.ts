@@ -20,7 +20,7 @@ export async function trackProductView(
       source,
       view_duration_seconds: viewDuration || null,
       device_type: deviceType || null,
-    });
+    } as any);
 
   if (error) {
     // Log but don't throw - tracking failures shouldn't break the app

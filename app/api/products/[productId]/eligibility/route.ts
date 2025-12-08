@@ -148,7 +148,7 @@ export async function GET(
       profileComplete: true,
       matchesPreference,
       userIncome: Math.round(monthlyIncome),
-      userCreditScore: userProfile.credit_score,
+      userCreditScore: userProfile.credit_score ?? undefined,
       requiredIncome: product.min_income,
       requiredCreditScore: product.min_credit_score,
       reasons: isEligible ? [] : reasons,
